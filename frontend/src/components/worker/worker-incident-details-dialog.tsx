@@ -285,6 +285,14 @@ export function WorkerIncidentDetailsDialog({
               </dd>
             </div>
           )}
+          {incident.unresolvedReason !== null && (
+            <div className="flex flex-col gap-1 sm:col-span-2">
+              <dt className="text-muted-foreground">Unresolved reason</dt>
+              <dd className="whitespace-pre-wrap">
+                {incident.unresolvedReason}
+              </dd>
+            </div>
+          )}
         </dl>
 
         <DialogFooter>

@@ -63,6 +63,7 @@ export const statusRowClassName: Record<IncidentStatus, string> = {
   [IncidentStatus.APPROVED]: "bg-green-100/50",
   [IncidentStatus.ASSIGNED]: "bg-indigo-100/50",
   [IncidentStatus.IN_PROGRESS]: "bg-blue-100/50",
+  [IncidentStatus.UNRESOLVED]: "bg-orange-100/50",
   [IncidentStatus.RESOLVED]: "bg-emerald-100/50",
 };
 

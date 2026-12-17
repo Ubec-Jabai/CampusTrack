@@ -260,7 +260,7 @@ export function WorkerIncidentsPageClient() {
       <div>
         <h1 className="text-4xl font-semibold">My incidents</h1>
         <p className="text-muted-foreground">
-          Inspect, approve, or reject incidents assigned to you.
+          Inspect, approve, resolve, reject, or mark incidents unresolved.
         </p>
       </div>
 

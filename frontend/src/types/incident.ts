@@ -30,6 +30,7 @@ export enum IncidentStatus {
   APPROVED = "APPROVED",
   ASSIGNED = "ASSIGNED",
   IN_PROGRESS = "IN_PROGRESS",
+  UNRESOLVED = "UNRESOLVED",
   RESOLVED = "RESOLVED",
 }
 
@@ -62,6 +63,7 @@ export interface IncidentResponseDto {
   inspectedAt: string | null;
   approvedAt: string | null;
   rejectionReason: string | null;
+  unresolvedReason: string | null;
 }
 
 export interface IncidentPhotoResponseDto {
@@ -84,6 +86,7 @@ export interface CreateIncidentRequestDto {
   evaluatedAt?: string;
   resolvedAt?: string;
   closedAt?: string;
+  unresolvedReason?: string;
 }
 
 export interface UpdateIncidentRequestDto {
@@ -102,6 +105,7 @@ export interface UpdateIncidentRequestDto {
   resolvedAt?: string;
   closedAt?: string;
   rejectionReason?: string;
+  unresolvedReason?: string;
 }
 
 export interface SearchIncidentParams {

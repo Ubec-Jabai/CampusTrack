@@ -131,6 +131,7 @@ export function WorkerDashboardPageClient() {
         { label: "For inspection", value: statistics.forInspection },
         { label: "Pending review", value: statistics.pendingReview },
         { label: "Approved", value: statistics.approved },
+        { label: "Unresolved", value: statistics.unresolved },
         { label: "Resolved", value: statistics.resolved },
         { label: "Rejected", value: statistics.rejected },
       ]

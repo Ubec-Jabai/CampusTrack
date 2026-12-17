@@ -15,6 +15,7 @@ import { WorkerAssetDetailsDialog } from "@/components/worker/worker-asset-detai
 import { WorkerIncidentConfirmDialog } from "@/components/worker/worker-incident-confirm-dialog";
 import { WorkerIncidentDetailsDialog } from "@/components/worker/worker-incident-details-dialog";
 import { WorkerIncidentRejectDialog } from "@/components/worker/worker-incident-reject-dialog";
+import { WorkerIncidentUnresolveDialog } from "@/components/worker/worker-incident-unresolve-dialog";
 import { WorkerRoomDetailsDialog } from "@/components/worker/worker-room-details-dialog";
 import {
   IncidentPriority,
@@ -70,6 +71,13 @@ function canReject(status: IncidentStatus): boolean {
 }
 
 function canResolve(status: IncidentStatus): boolean {
+  return (
+    status === IncidentStatus.APPROVED ||
+    status === IncidentStatus.UNRESOLVED
+  );
+}
+
+function canUnresolve(status: IncidentStatus): boolean {
   return status === IncidentStatus.APPROVED;
 }
 
@@ -159,7 +167,21 @@ export function WorkerIncidentsTable({
             <TableCell>{formatEnum(incident.priority)}</TableCell>
             <TableCell>{formatEnum(incident.status)}</TableCell>
             <TableCell className="max-w-64 whitespace-normal">
-              {incident.rejectionReason ?? "—"}
+              {incident.rejectionReason !== null && (
+                <p>
+                  <span className="font-medium">Rejection:</span>{" "}
+                  {incident.rejectionReason}
+                </p>
+              )}
+              {incident.unresolvedReason !== null && (
+                <p>
+                  <span className="font-medium">Unresolved:</span>{" "}
+                  {incident.unresolvedReason}
+                </p>
+              )}
+              {incident.rejectionReason === null &&
+                incident.unresolvedReason === null &&
+                "—"}
             </TableCell>
             <TableCell>{formatCreatedAt(incident.createdAt)}</TableCell>
             <TableCell>
@@ -216,12 +238,27 @@ export function WorkerIncidentsTable({
                     }
                   />
                 )}
+                {canUnresolve(incident.status) && (
+                  <WorkerIncidentUnresolveDialog
+                    incident={incident}
+                    onUpdated={onUpdated}
+                    trigger={
+                      <Button variant="ghost" size="sm">
+                        Unresolve
+                      </Button>
+                    }
+                  />
+                )}
                 {canResolve(incident.status) && (
                   <WorkerIncidentConfirmDialog
                     incident={incident}
                     nextStatus={IncidentStatus.RESOLVED}
                     title="Resolve incident"
-                    description={`Resolve incident ${incident.incidentNumber}.`}
+                    description={
+                      incident.status === IncidentStatus.UNRESOLVED
+                        ? `Resolve incident ${incident.incidentNumber}. Its unresolved reason will be kept.`
+                        : `Resolve incident ${incident.incidentNumber}.`
+                    }
                     actionLabel="Resolve"
                     onUpdated={onUpdated}
                     trigger={

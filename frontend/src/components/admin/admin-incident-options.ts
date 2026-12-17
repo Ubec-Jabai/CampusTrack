@@ -37,6 +37,7 @@ export const INCIDENT_STATUS_OPTIONS: IncidentOption<IncidentStatus>[] = [
   { id: IncidentStatus.APPROVED, label: "Approved" },
   { id: IncidentStatus.ASSIGNED, label: "Assigned" },
   { id: IncidentStatus.IN_PROGRESS, label: "In progress" },
+  { id: IncidentStatus.UNRESOLVED, label: "Unresolved" },
   { id: IncidentStatus.RESOLVED, label: "Resolved" },
 ];
 

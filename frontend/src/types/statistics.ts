@@ -11,6 +11,7 @@ export interface WorkerStatisticsResponseDto {
   forInspection: number;
   pendingReview: number;
   approved: number;
+  unresolved: number;
   resolved: number;
   rejected: number;
 }

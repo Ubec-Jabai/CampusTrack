@@ -100,6 +100,7 @@ export function IncidentFormDialog({
   const descriptionId = useId();
   const affectedAreaId = useId();
   const photoId = useId();
+  const unresolvedReasonId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const isEditing = incident !== undefined;
   const initialRoomId = incident
@@ -120,6 +121,9 @@ export function IncidentFormDialog({
   );
   const [status, setStatus] = useState<IncidentStatus | null>(
     incident?.status ?? null
+  );
+  const [unresolvedReason, setUnresolvedReason] = useState(
+    incident?.unresolvedReason ?? ""
   );
   const [incidentNumber, setIncidentNumber] = useState(
     incident?.incidentNumber ?? ""
@@ -161,6 +165,7 @@ export function IncidentFormDialog({
       );
       setCategory(incident?.category ?? null);
       setStatus(incident?.status ?? null);
+      setUnresolvedReason(incident?.unresolvedReason ?? "");
       setIncidentNumber(incident?.incidentNumber ?? "");
       setDescription(incident?.description ?? "");
       setSafetyHazard(incident?.safetyHazard ?? null);
@@ -350,6 +355,15 @@ export function IncidentFormDialog({
       return;
     }
 
+    const trimmedUnresolvedReason = unresolvedReason.trim();
+    if (
+      status === IncidentStatus.UNRESOLVED &&
+      trimmedUnresolvedReason.length === 0
+    ) {
+      setError("Unresolved reason is required.");
+      return;
+    }
+
     const trimmedIncidentNumber = incidentNumber.trim();
     if (!trimmedIncidentNumber) {
       setError("Incident number is required.");
@@ -408,6 +422,9 @@ export function IncidentFormDialog({
         if (trimmedIncidentNumber !== incident.incidentNumber) {
           payload.incidentNumber = trimmedIncidentNumber;
         }
+        if (status === IncidentStatus.UNRESOLVED) {
+          payload.unresolvedReason = trimmedUnresolvedReason;
+        }
 
         await updateIncident(incident.id, payload);
         toast.success("Incident updated.");
@@ -429,6 +446,10 @@ export function IncidentFormDialog({
             safetyHazard,
             operationalImpact,
             affectedArea: parsedAffectedArea,
+            unresolvedReason:
+              status === IncidentStatus.UNRESOLVED
+                ? trimmedUnresolvedReason
+                : undefined,
           },
           photo
         );
@@ -554,6 +575,23 @@ export function IncidentFormDialog({
                 </SelectContent>
               </Select>
             </Field>
+            {status === IncidentStatus.UNRESOLVED && (
+              <Field>
+                <FieldLabel htmlFor={unresolvedReasonId}>
+                  Unresolved reason
+                </FieldLabel>
+                <Textarea
+                  id={unresolvedReasonId}
+                  name="unresolvedReason"
+                  value={unresolvedReason}
+                  onChange={(event) =>
+                    setUnresolvedReason(event.target.value)
+                  }
+                  maxLength={500}
+                  required
+                />
+              </Field>
+            )}
             <Field>
               <FieldLabel htmlFor={incidentNumberId}>Incident number</FieldLabel>
               <Input
