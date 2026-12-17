@@ -37,6 +37,7 @@ public class IncidentResponseDto {
   private LocalDateTime inspectedAt;
   private LocalDateTime approvedAt;
   private String rejectionReason;
+  private String unresolvedReason;
   private String reportLink;
 
   public IncidentResponseDto(
@@ -143,6 +144,7 @@ public class IncidentResponseDto {
   public LocalDateTime getInspectedAt() { return inspectedAt; }
   public LocalDateTime getApprovedAt() { return approvedAt; }
   public String getRejectionReason() { return rejectionReason; }
+  public String getUnresolvedReason() { return unresolvedReason; }
   public String getReportLink() { return reportLink; }
 
   // Setters
@@ -156,5 +158,6 @@ public class IncidentResponseDto {
   public void setInspectedAt(LocalDateTime inspectedAt) { this.inspectedAt = inspectedAt; }
   public void setApprovedAt(LocalDateTime approvedAt) { this.approvedAt = approvedAt; }
   public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+  public void setUnresolvedReason(String unresolvedReason) { this.unresolvedReason = unresolvedReason; }
   public void setReportLink(String reportLink) { this.reportLink = reportLink; }
 }

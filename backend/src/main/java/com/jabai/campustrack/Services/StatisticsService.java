@@ -60,6 +60,7 @@ public class StatisticsService {
                 incidentRepository.countByAssignedToIdAndStatusIn(workerId, INSPECTION_STATUSES),
                 incidentRepository.countByAssignedToIdAndStatus(workerId, IncidentStatus.PENDING_REVIEW),
                 incidentRepository.countByAssignedToIdAndStatus(workerId, IncidentStatus.APPROVED),
+                incidentRepository.countByAssignedToIdAndStatus(workerId, IncidentStatus.UNRESOLVED),
                 incidentRepository.countByAssignedToIdAndStatus(workerId, IncidentStatus.RESOLVED),
                 incidentRepository.countByAssignedToIdAndStatus(workerId, IncidentStatus.REJECTED)
         );

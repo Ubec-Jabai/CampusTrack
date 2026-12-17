@@ -9,5 +9,6 @@ public enum IncidentStatus {
   APPROVED,
   ASSIGNED,
   IN_PROGRESS,
+  UNRESOLVED,
   RESOLVED
 }

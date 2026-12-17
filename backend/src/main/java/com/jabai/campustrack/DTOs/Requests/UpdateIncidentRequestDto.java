@@ -28,6 +28,9 @@ public class UpdateIncidentRequestDto {
   @Size(max = 500, message = "Rejection reason must be 0 to 500 characters only.")
   private final String rejectionReason;
 
+  @Size(max = 500, message = "Unresolved reason must be 0 to 500 characters only.")
+  private final String unresolvedReason;
+
   public UpdateIncidentRequestDto(
           Long roomId,
           Long reportedById,
@@ -43,7 +46,8 @@ public class UpdateIncidentRequestDto {
           LocalDateTime evaluatedAt,
           LocalDateTime resolvedAt,
           LocalDateTime closedAt,
-          String rejectionReason
+          String rejectionReason,
+          String unresolvedReason
   ) {
     this.roomId = roomId;
     this.reportedById = reportedById;
@@ -60,6 +64,7 @@ public class UpdateIncidentRequestDto {
     this.resolvedAt = resolvedAt;
     this.closedAt = closedAt;
     this.rejectionReason = rejectionReason;
+    this.unresolvedReason = unresolvedReason;
   }
 
   // Getters
@@ -78,4 +83,5 @@ public class UpdateIncidentRequestDto {
   public LocalDateTime getResolvedAt() { return resolvedAt; }
   public LocalDateTime getClosedAt() { return closedAt; }
   public String getRejectionReason() { return rejectionReason; }
+  public String getUnresolvedReason() { return unresolvedReason; }
 }

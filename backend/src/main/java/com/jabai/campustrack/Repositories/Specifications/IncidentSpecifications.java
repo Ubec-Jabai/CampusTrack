@@ -54,11 +54,14 @@ public class IncidentSpecifications {
         return (root, query, cb) -> {
             if (description == null || description.isBlank())
                 return null;
+
             String keyword = description
-                    .trim()
-                    .toLowerCase(Locale.ROOT)
-                    .replace("\\", "\\\\").replace("%", "\\%")
-                    .replace("_", "\\_");
+                                    .trim()
+                                    .toLowerCase(Locale.ROOT)
+                                    .replace("\\", "\\\\")
+                                    .replace("%", "\\%")
+                                    .replace("_", "\\_");
+
             return cb.like(cb.lower(root.get("description")), "%" + keyword + "%", '\\');
         };
     }

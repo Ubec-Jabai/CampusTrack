@@ -43,6 +43,9 @@ public class CreateIncidentRequestDto {
     private final LocalDateTime resolvedAt;
     private final LocalDateTime closedAt;
 
+    @Size(max = 500, message = "Unresolved reason must be 0 to 500 characters only.")
+    private final String unresolvedReason;
+
     public CreateIncidentRequestDto(
             Long roomId,
             Long reportedById,
@@ -57,7 +60,8 @@ public class CreateIncidentRequestDto {
             Integer affectedArea,
             LocalDateTime evaluatedAt,
             LocalDateTime resolvedAt,
-            LocalDateTime closedAt
+            LocalDateTime closedAt,
+            String unresolvedReason
     ) {
         this.roomId = roomId;
         this.reportedById = reportedById;
@@ -73,6 +77,7 @@ public class CreateIncidentRequestDto {
         this.evaluatedAt = evaluatedAt;
         this.resolvedAt = resolvedAt;
         this.closedAt = closedAt;
+        this.unresolvedReason = unresolvedReason;
     }
 
     // Getters
@@ -88,6 +93,7 @@ public class CreateIncidentRequestDto {
     public LocalDateTime getEvaluatedAt() { return evaluatedAt; }
     public LocalDateTime getResolvedAt() { return resolvedAt; }
     public LocalDateTime getClosedAt() { return closedAt; }
+    public String getUnresolvedReason() { return unresolvedReason; }
     public String getIncidentNumber() { return incidentNumber; }
     public IncidentStatus getStatus() { return status; }
 }

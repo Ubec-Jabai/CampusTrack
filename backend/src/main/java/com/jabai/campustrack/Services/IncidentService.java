@@ -114,6 +114,7 @@ public class IncidentService {
         LocalDateTime evaluatedAt = request.getEvaluatedAt();
         LocalDateTime resolvedAt = request.getResolvedAt();
         LocalDateTime closedAt = request.getClosedAt();
+        String unresolvedReason = request.getUnresolvedReason();
 
         Room foundRoom = roomRepository
                 .findById(roomId)
@@ -147,6 +148,8 @@ public class IncidentService {
                 priority,
                 status
         );
+
+        applyUnresolvedReason(incident, status, unresolvedReason);
 
         User assignedWorker = null;
         if (foundAsset != null) {
@@ -261,6 +264,7 @@ public class IncidentService {
         LocalDateTime evaluatedAt = request.getEvaluatedAt();
         LocalDateTime resolvedAt = request.getResolvedAt();
         LocalDateTime closedAt = request.getClosedAt();
+        String unresolvedReason = request.getUnresolvedReason();
 
         if (roomId != null) {
             Room room = roomRepository
@@ -290,7 +294,7 @@ public class IncidentService {
         if (category != null)
             foundIncident.setCategory(category);
         if (status != null)
-            applyStatusChange(foundIncident, status, request.getRejectionReason(), requesterId);
+            applyStatusChange(foundIncident, status, request.getRejectionReason(), unresolvedReason, requesterId);
         if (incidentRepository.existsByIncidentNumber(incidentNumber))
             throw new DuplicatedRowException("Incident number already exists.");
         if (incidentNumber != null)
@@ -348,8 +352,10 @@ public class IncidentService {
 
     // ===== Service Utils =====
 
-    private void applyStatusChange(Incident incident, IncidentStatus status, String rejectionReason, Long requesterId) {
+    private void applyStatusChange(Incident incident, IncidentStatus status, String rejectionReason, String unresolvedReason, Long requesterId) {
         IncidentStatus previousStatus = incident.getStatus();
+
+        applyUnresolvedReason(incident, status, unresolvedReason);
 
         if (status == IncidentStatus.REJECTED) {
             if (rejectionReason == null || rejectionReason.isBlank())
@@ -384,6 +390,16 @@ public class IncidentService {
                     String.format("Incident %s has been rejected. Reason: %s", incident.getIncidentNumber(), incident.getRejectionReason()));
             default -> { }
         }
+    }
+
+    private void applyUnresolvedReason(Incident incident, IncidentStatus status, String unresolvedReason) {
+        if (status != IncidentStatus.UNRESOLVED)
+            return;
+
+        if (unresolvedReason == null || unresolvedReason.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unresolved reason is required.");
+
+        incident.setUnresolvedReason(unresolvedReason.trim());
     }
 
     // Report generation must never block resolving the incident. A later PATCH to RESOLVED retries while the link is null.
@@ -701,6 +717,7 @@ public class IncidentService {
         incidentResponseDto.setInspectedAt(incident.getInspectedAt());
         incidentResponseDto.setApprovedAt(incident.getApprovedAt());
         incidentResponseDto.setRejectionReason(incident.getRejectionReason());
+        incidentResponseDto.setUnresolvedReason(incident.getUnresolvedReason());
 
         return incidentResponseDto;
     }
