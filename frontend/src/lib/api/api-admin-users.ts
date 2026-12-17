@@ -43,7 +43,7 @@ export async function getUsers(
 ): Promise<PageResponse<UserProfileResponseDto>> {
   const { page = 1, size = DEFAULT_PAGE_SIZE } = params;
   return apiClient.get<PageResponse<UserProfileResponseDto>>(
-    `/api/users${buildQuery({ page, size })}`
+    `/api/users${buildQuery({ page, size, sort: "createdAt,desc" })}`
   );
 }
 

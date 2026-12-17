@@ -43,7 +43,7 @@ export async function getNotifications(
 ): Promise<PageResponse<NotificationResponseDto>> {
   const { type, read, page = 1, size = DEFAULT_PAGE_SIZE } = params;
   return apiClient.get<PageResponse<NotificationResponseDto>>(
-    `/api/notifications${buildQuery({ type, read, page, size })}`
+    `/api/notifications${buildQuery({ type, read, page, size, sort: "createdAt,desc" })}`
   );
 }
 

@@ -43,7 +43,7 @@ export async function getRooms(
 ): Promise<PageResponse<RoomResponseDto>> {
   const { page = 1, size = DEFAULT_PAGE_SIZE } = params;
   return apiClient.get<PageResponse<RoomResponseDto>>(
-    `/api/rooms${buildQuery({ page, size })}`
+    `/api/rooms${buildQuery({ page, size, sort: "createdAt,desc" })}`
   );
 }
 

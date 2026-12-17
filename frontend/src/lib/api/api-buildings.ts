@@ -42,7 +42,7 @@ export async function getBuildings(
 ): Promise<PageResponse<BuildingResponseDto>> {
   const { page = 1, size = DEFAULT_PAGE_SIZE } = params;
   return apiClient.get<PageResponse<BuildingResponseDto>>(
-    `/api/buildings${buildQuery({ page, size })}`
+    `/api/buildings${buildQuery({ page, size, sort: "createdAt,desc" })}`
   );
 }
 

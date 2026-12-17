@@ -45,7 +45,7 @@ export async function getIncidents(
 ): Promise<PageResponse<IncidentResponseDto>> {
   const { page = 1, size = DEFAULT_PAGE_SIZE } = params;
   return apiClient.get<PageResponse<IncidentResponseDto>>(
-    `/api/incidents${buildQuery({ page, size })}`
+    `/api/incidents${buildQuery({ page, size, sort: "createdAt,desc" })}`
   );
 }
 
@@ -96,6 +96,7 @@ export async function searchIncidents(
       status,
       page,
       size,
+      sort: "createdAt,desc"
     })}`
   );
 }

@@ -43,7 +43,7 @@ export async function getAssets(
 ): Promise<PageResponse<AssetResponseDto>> {
   const { page = 1, size = DEFAULT_PAGE_SIZE } = params;
   return apiClient.get<PageResponse<AssetResponseDto>>(
-    `/api/assets${buildQuery({ page, size })}`
+    `/api/assets${buildQuery({ page, size, sort: "createdAt,desc" })}`
   );
 }
 
