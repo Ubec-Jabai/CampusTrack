@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkButton } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -68,7 +69,15 @@ export function StudentRoomsTable({ rooms }: StudentRoomsTableProps) {
             id={room.id}
             className={criticalityRowClassName[room.criticality]}
           >
-            <TableCell>{room.roomNumber}</TableCell>
+            <TableCell>
+              <LinkButton
+                href={`/student/assets?roomId=${room.id}`}
+                variant="link"
+                className="h-auto justify-start p-0"
+              >
+                {room.roomNumber}
+              </LinkButton>
+            </TableCell>
             <TableCell>{room.building.name}</TableCell>
             <TableCell>{formatEnum(room.roomType)}</TableCell>
             <TableCell>{room.capacity}</TableCell>

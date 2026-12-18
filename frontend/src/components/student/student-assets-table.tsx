@@ -1,0 +1,111 @@
+"use client";
+
+import { EyeIcon } from "lucide-react";
+import { AssetViewDialog } from "@/components/admin/admin-asset-view-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { AssetStatus } from "@/types/asset";
+import type { AssetResponseDto } from "@/types/asset";
+import type { RoomResponseDto } from "@/types/room";
+
+interface StudentAssetsTableProps {
+  assets: AssetResponseDto[];
+  rooms: RoomResponseDto[];
+}
+
+function formatCreatedAt(value: string): string {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function formatEnum(value: string): string {
+  return value
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export const statusRowClassName: Record<AssetStatus, string> = {
+  [AssetStatus.IN_USE]: "bg-blue-100/50",
+  [AssetStatus.AVAILABLE]: "bg-green-100/50",
+  [AssetStatus.UNDER_MAINTENANCE]: "bg-amber-100/50",
+  [AssetStatus.OUT_OF_SERVICE]: "bg-red-100/50",
+  [AssetStatus.RETIRED]: "bg-gray-100/50",
+};
+
+export function StudentAssetsTable({
+  assets,
+  rooms,
+}: StudentAssetsTableProps) {
+  return (
+    <Table aria-label="Assets">
+      <TableHeader>
+        <TableHead id="name" isRowHeader>
+          Name
+        </TableHead>
+        <TableHead id="room">Room</TableHead>
+        <TableHead id="category">Category</TableHead>
+        <TableHead id="status">Status</TableHead>
+        <TableHead id="createdAt">Created</TableHead>
+        <TableHead id="actions" className="text-right">
+          Actions
+        </TableHead>
+      </TableHeader>
+      <TableBody
+        items={assets}
+        renderEmptyState={() => (
+          <div className="py-10 text-center text-muted-foreground">
+            No assets found.
+          </div>
+        )}
+      >
+        {(asset) => (
+          <TableRow id={asset.id} className={statusRowClassName[asset.status]}>
+            <TableCell>{asset.name}</TableCell>
+            <TableCell>
+              {asset.room
+                ? asset.room.roomNumber
+                : "—"}
+            </TableCell>
+            <TableCell>{formatEnum(asset.category)}</TableCell>
+            <TableCell>{formatEnum(asset.status)}</TableCell>
+            <TableCell>{formatCreatedAt(asset.createdAt)}</TableCell>
+            <TableCell>
+              <div className="flex justify-end gap-1">
+                <AssetViewDialog
+                  asset={asset}
+                  rooms={rooms}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`View asset ${asset.name}`}
+                    >
+                      <EyeIcon aria-hidden="true" />
+                    </Button>
+                  }
+                />
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+}
