@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkButton } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -49,7 +50,15 @@ export function StudentBuildingsTable({
       >
         {(building) => (
           <TableRow id={building.id}>
-            <TableCell>{building.name}</TableCell>
+            <TableCell>
+              <LinkButton
+                href={`/student/assets?buildingId=${building.id}`}
+                variant="link"
+                className="h-auto justify-start p-0"
+              >
+                {building.name}
+              </LinkButton>
+            </TableCell>
             <TableCell>{building.id}</TableCell>
             <TableCell>{formatCreatedAt(building.createdAt)}</TableCell>
           </TableRow>
