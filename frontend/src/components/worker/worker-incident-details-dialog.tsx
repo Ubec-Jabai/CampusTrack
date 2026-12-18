@@ -246,10 +246,6 @@ export function WorkerIncidentDetailsDialog({
             <dd>{formatDateTime(incident.assignedAt)}</dd>
           </div>
           <div className="flex flex-col gap-1">
-            <dt className="text-muted-foreground">Evaluated at</dt>
-            <dd>{formatDateTime(incident.evaluatedAt)}</dd>
-          </div>
-          <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">Inspected by</dt>
             <dd>
               {incident.inspectedBy
@@ -268,10 +264,6 @@ export function WorkerIncidentDetailsDialog({
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">Resolved at</dt>
             <dd>{formatDateTime(incident.resolvedAt)}</dd>
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="text-muted-foreground">Closed at</dt>
-            <dd>{formatDateTime(incident.closedAt)}</dd>
           </div>
           <div className="flex flex-col gap-1 sm:col-span-2">
             <dt className="text-muted-foreground">Description</dt>

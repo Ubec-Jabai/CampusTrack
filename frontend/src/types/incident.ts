@@ -37,9 +37,7 @@ export enum IncidentStatus {
 export interface IncidentResponseDto {
   id: number;
   createdAt: string;
-  evaluatedAt: string | null;
   resolvedAt: string | null;
-  closedAt: string | null;
   room: RoomResponseDto | null;
   roomId: number | null;
   reportedBy: UserProfileResponseDto | null;
@@ -83,9 +81,7 @@ export interface CreateIncidentRequestDto {
   affectedArea: number;
   assetId?: number;
   assignedToId?: number;
-  evaluatedAt?: string;
   resolvedAt?: string;
-  closedAt?: string;
   unresolvedReason?: string;
 }
 
@@ -101,9 +97,7 @@ export interface UpdateIncidentRequestDto {
   safetyHazard?: boolean;
   operationalImpact?: boolean;
   affectedArea?: number;
-  evaluatedAt?: string;
   resolvedAt?: string;
-  closedAt?: string;
   rejectionReason?: string;
   unresolvedReason?: string;
 }
