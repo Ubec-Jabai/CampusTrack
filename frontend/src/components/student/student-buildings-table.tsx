@@ -52,7 +52,7 @@ export function StudentBuildingsTable({
           <TableRow id={building.id}>
             <TableCell>
               <LinkButton
-                href={`/student/assets?buildingId=${building.id}`}
+                href={`/student/rooms?buildingId=${building.id}`}
                 variant="link"
                 className="h-auto justify-start p-0"
               >
