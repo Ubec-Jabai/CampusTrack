@@ -19,6 +19,7 @@ import {
 
 const navItems = [
   { href: "/student", label: "Home" },
+  { href: "/student/buildings", label: "Buildings" },
 ];
 
 export function StudentSidebar() {
