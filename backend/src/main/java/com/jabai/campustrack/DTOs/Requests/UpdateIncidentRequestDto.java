@@ -21,9 +21,7 @@ public class UpdateIncidentRequestDto {
   private final Boolean safetyHazard;
   private final Boolean operationalImpact;
   private final Integer affectedArea;
-  private final LocalDateTime evaluatedAt;
   private final LocalDateTime resolvedAt;
-  private final LocalDateTime closedAt;
 
   @Size(max = 500, message = "Rejection reason must be 0 to 500 characters only.")
   private final String rejectionReason;
@@ -43,9 +41,7 @@ public class UpdateIncidentRequestDto {
           Integer affectedArea,
           Long assetId,
           Long assignedToId,
-          LocalDateTime evaluatedAt,
           LocalDateTime resolvedAt,
-          LocalDateTime closedAt,
           String rejectionReason,
           String unresolvedReason
   ) {
@@ -60,9 +56,7 @@ public class UpdateIncidentRequestDto {
     this.affectedArea = affectedArea;
     this.assetId = assetId;
     this.assignedToId = assignedToId;
-    this.evaluatedAt = evaluatedAt;
     this.resolvedAt = resolvedAt;
-    this.closedAt = closedAt;
     this.rejectionReason = rejectionReason;
     this.unresolvedReason = unresolvedReason;
   }
@@ -79,9 +73,7 @@ public class UpdateIncidentRequestDto {
   public Boolean getSafetyHazard() { return safetyHazard; }
   public Boolean getOperationalImpact() { return operationalImpact; }
   public Integer getAffectedArea() { return affectedArea; }
-  public LocalDateTime getEvaluatedAt() { return evaluatedAt; }
   public LocalDateTime getResolvedAt() { return resolvedAt; }
-  public LocalDateTime getClosedAt() { return closedAt; }
   public String getRejectionReason() { return rejectionReason; }
   public String getUnresolvedReason() { return unresolvedReason; }
 }

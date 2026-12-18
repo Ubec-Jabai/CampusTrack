@@ -20,9 +20,7 @@ public class IncidentResponseDto {
 
   private final Long id;
   private final LocalDateTime createdAt;
-  private final LocalDateTime evaluatedAt;
   private final LocalDateTime resolvedAt;
-  private final LocalDateTime closedAt;
   private final String incidentNumber;
   private final String description;
   private String photoPath;
@@ -43,9 +41,7 @@ public class IncidentResponseDto {
   public IncidentResponseDto(
           Long id,
           LocalDateTime createdAt,
-          LocalDateTime evaluatedAt,
           LocalDateTime resolvedAt,
-          LocalDateTime closedAt,
 
           Long roomId,
           Long reportedById,
@@ -64,9 +60,7 @@ public class IncidentResponseDto {
 
     this.id = id;
     this.createdAt = createdAt;
-    this.evaluatedAt = evaluatedAt;
     this.resolvedAt = resolvedAt;
-    this.closedAt = closedAt;
     this.roomId = roomId;
     this.reportedById = reportedById;
     this.incidentNumber = incidentNumber;
@@ -82,9 +76,7 @@ public class IncidentResponseDto {
   public IncidentResponseDto(
           Long id,
           LocalDateTime createdAt,
-          LocalDateTime evaluatedAt,
           LocalDateTime resolvedAt,
-          LocalDateTime closedAt,
 
           RoomResponseDto room,
           UserProfileResponseDto reportedBy,
@@ -103,9 +95,7 @@ public class IncidentResponseDto {
 
     this.id = id;
     this.createdAt = createdAt;
-    this.evaluatedAt = evaluatedAt;
     this.resolvedAt = resolvedAt;
-    this.closedAt = closedAt;
     this.room = room;
     this.reportedBy = reportedBy;
     this.incidentNumber = incidentNumber;
@@ -125,9 +115,7 @@ public class IncidentResponseDto {
   public UserProfileResponseDto getAssigned() { return assigned; }
   public Long getId() { return id; }
   public LocalDateTime getCreatedAt() { return createdAt; }
-  public LocalDateTime getEvaluatedAt() { return evaluatedAt; }
   public LocalDateTime getResolvedAt() { return resolvedAt; }
-  public LocalDateTime getClosedAt() { return closedAt; }
   public String getIncidentNumber() { return incidentNumber; }
   public String getDescription() { return description; }
   public String getPhotoPath() { return photoPath; }

@@ -23,14 +23,8 @@ public class Incident {
   private LocalDateTime createdAt;
 
   // Core columns
-  @Column(name = "evaluated_at")
-  private LocalDateTime evaluatedAt;
-
   @Column(name = "resolved_at")
   private LocalDateTime resolvedAt;
-
-  @Column(name = "closed_at")
-  private LocalDateTime closedAt;
 
   @OneToMany(mappedBy = "incident", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<MaintenanceRecord> maintenanceRecords = new ArrayList<>();
@@ -146,17 +140,13 @@ public class Incident {
 
     this.asset = null;
     this.assignedTo = null;
-    this.evaluatedAt = null;
     this.resolvedAt = null;
-    this.closedAt = null;
   }
 
   // Getters
   public Long getId() { return id; }
   public LocalDateTime getCreatedAt() { return createdAt; }
-  public LocalDateTime getEvaluatedAt() { return evaluatedAt; }
   public LocalDateTime getResolvedAt() { return resolvedAt; }
-  public LocalDateTime getClosedAt() { return closedAt; }
   public Asset getAsset() { return asset; }
   public Room getRoom() { return room; }
   public User getReportedBy() { return reportedBy; }
@@ -183,9 +173,7 @@ public class Incident {
   public List<MaintenanceRecord> getMaintenanceRecords() { return maintenanceRecords; }
 
   // Setters
-  public void setEvaluatedAt(LocalDateTime value) { evaluatedAt = value; }
   public void setResolvedAt(LocalDateTime value) { resolvedAt = value; }
-  public void setClosedAt(LocalDateTime value) { closedAt = value; }
   public void setAsset(Asset value) { asset = value; }
   public void setRoom(Room value) { room = value; }
   public void setReportedBy(User value) { reportedBy = value; }

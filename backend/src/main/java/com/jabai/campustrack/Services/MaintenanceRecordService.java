@@ -159,9 +159,7 @@ public class MaintenanceRecordService {
         IncidentResponseDto incidentResponseDto = new IncidentResponseDto(
                 incident.getId(),
                 incident.getCreatedAt(),
-                incident.getEvaluatedAt(),
                 incident.getResolvedAt(),
-                incident.getClosedAt(),
                 incident.getRoom().getId(),
                 incident.getReportedBy().getId(),
                 incident.getIncidentNumber(),

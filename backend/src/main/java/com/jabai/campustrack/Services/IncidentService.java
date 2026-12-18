@@ -111,9 +111,7 @@ public class IncidentService {
         Long assignedToId = request.getAssignedToId();
         Integer affectedArea = request.getAffectedArea();
 
-        LocalDateTime evaluatedAt = request.getEvaluatedAt();
         LocalDateTime resolvedAt = request.getResolvedAt();
-        LocalDateTime closedAt = request.getClosedAt();
         String unresolvedReason = request.getUnresolvedReason();
 
         Room foundRoom = roomRepository
@@ -164,12 +162,8 @@ public class IncidentService {
                     .orElseThrow(() -> new RowNotFoundException(String.format("Unable to find the user with an ID of %d.", assignedToId)));
             assignedWorker = assignIncident(incident, foundAssignedToUser);
         }
-        if (evaluatedAt != null)
-            incident.setEvaluatedAt(evaluatedAt);
         if (resolvedAt != null)
             incident.setResolvedAt(resolvedAt);
-        if (closedAt != null)
-            incident.setClosedAt(closedAt);
 
         // photo_path stores the Supabase filename returned by the microservice, not the local upload name.
         String photoFilename = incidentPhotoService.uploadIncidentPhoto(image, foundReportedByUser);
@@ -261,9 +255,7 @@ public class IncidentService {
         Boolean safetyHazard = request.getSafetyHazard();
         Boolean operationalImpact = request.getOperationalImpact();
         Integer affectedArea = request.getAffectedArea();
-        LocalDateTime evaluatedAt = request.getEvaluatedAt();
         LocalDateTime resolvedAt = request.getResolvedAt();
-        LocalDateTime closedAt = request.getClosedAt();
         String unresolvedReason = request.getUnresolvedReason();
 
         if (roomId != null) {
@@ -307,12 +299,8 @@ public class IncidentService {
             foundIncident.setOperationalImpact(operationalImpact);
         if (affectedArea != null)
             foundIncident.setAffectedArea(affectedArea);
-        if (evaluatedAt != null)
-            foundIncident.setEvaluatedAt(evaluatedAt);
         if (resolvedAt != null)
             foundIncident.setResolvedAt(resolvedAt);
-        if (closedAt != null)
-            foundIncident.setClosedAt(closedAt);
 
         foundIncident.setPriority(calculatePriority(
                 foundIncident.getCategory(),
@@ -661,9 +649,7 @@ public class IncidentService {
         IncidentResponseDto incidentResponseDto = new IncidentResponseDto(
                 incident.getId(),
                 incident.getCreatedAt(),
-                incident.getEvaluatedAt(),
                 incident.getResolvedAt(),
-                incident.getClosedAt(),
                 roomResponseDto,
                 userProfileResponseDto,
                 incident.getIncidentNumber(),

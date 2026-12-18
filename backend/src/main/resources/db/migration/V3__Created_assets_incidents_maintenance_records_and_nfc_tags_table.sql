@@ -45,9 +45,7 @@ CREATE TABLE incidents (
     priority VARCHAR(50) NOT NULL,
     priority_score INT NOT NULL DEFAULT 0,
     status VARCHAR(100) NOT NULL,
-    evaluated_at TIMESTAMP NULL DEFAULT NULL,
     resolved_at TIMESTAMP NULL DEFAULT NULL,
-    closed_at TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_incidents_number (incident_number),
     CONSTRAINT fk_incidents_asset

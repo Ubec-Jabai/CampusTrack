@@ -1,4 +1,4 @@
-﻿# AGENTS.md — CampusTrack Backend
+# AGENTS.md — CampusTrack Backend
 
 Campus Asset & Incident Management System. This file covers backend only (Spring Boot).
 
@@ -87,7 +87,7 @@ Key constraints:
 - User: unique `email`. Store `password_hash` only. Never plaintext.
 - UserProfile: PK = FK to `users.id` (1-to-1, cascade delete). unique `student_number`. All fields optional except `first_name`, `last_name`. Index on `(last_name, first_name)`.
 - Asset: `brand`, `model`, `serial_number` optional.
-- Incident timestamps: `evaluated_at`, `resolved_at`, `closed_at`.
+- Incident timestamps: `resolved_at`.
 - MaintenanceRecord: `completed_at`.
 
 ## Entity conventions
