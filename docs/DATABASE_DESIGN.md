@@ -278,9 +278,7 @@ Central lifecycle table. Asset optional; room and reporter required.
 | `priority` | `VARCHAR(50)` | No | | See `IncidentPriority`. |
 | `priority_score` | `INT` | No | `0` | Computed score. |
 | `status` | `VARCHAR(100)` | No | | See `IncidentStatus`. |
-| `evaluated_at` | `TIMESTAMP` | Yes | `NULL` | When evaluated. |
 | `resolved_at` | `TIMESTAMP` | Yes | `NULL` | When resolved. |
-| `closed_at` | `TIMESTAMP` | Yes | `NULL` | When closed. |
 
 ### Foreign keys
 
