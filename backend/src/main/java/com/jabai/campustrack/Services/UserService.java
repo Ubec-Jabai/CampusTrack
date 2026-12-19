@@ -14,6 +14,8 @@ import com.jabai.campustrack.DTOs.Responses.UserProfileResponseDto;
 import com.jabai.campustrack.Exceptions.CustomExceptions.DuplicatedRowException;
 import com.jabai.campustrack.Exceptions.CustomExceptions.ImmutableStudentNumberException;
 import com.jabai.campustrack.Exceptions.CustomExceptions.RowNotFoundException;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -67,9 +69,27 @@ public class UserService {
         profile.setDepartment(dto.getDepartment());
 
         user.setProfile(profile);
-        userRepository.save(user);
+        try {
+            // Flush here so the unique constraint violation surfaces inside this method.
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException ex) {
+            String constraintName = findConstraintName(ex);
+            if ("uq_user_profiles_student_number".equals(constraintName))
+                throw new DuplicatedRowException("This student number already exists.");
+            if ("email".equals(constraintName))
+                throw new DuplicatedRowException("This email already exists.");
+            throw ex;
+        }
 
         return new RegisterUserResponseDto("Your account has successfully been created.");
+    }
+
+    private String findConstraintName(Throwable ex) {
+        for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ConstraintViolationException violation)
+                return violation.getConstraintName();
+        }
+        return null;
     }
 
     public LoginUserResponseDto loginUser(LoginUserRequestDto loginUserRequestDto) throws RuntimeException {
