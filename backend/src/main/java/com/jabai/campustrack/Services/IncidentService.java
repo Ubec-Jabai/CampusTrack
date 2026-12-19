@@ -52,6 +52,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -97,22 +98,18 @@ public class IncidentService {
     }
 
     // Create
-    public IncidentResponseDto createIncident(CreateIncidentRequestDto request, MultipartFile image) {
+    public IncidentResponseDto createIncident(CreateIncidentRequestDto request, MultipartFile image, Long requesterId) {
         Long roomId = request.getRoomId();
-        Long reportedById = request.getReportedById();
+        Long reportedById = request.getReportedById() == null ? requesterId : request.getReportedById();
         IncidentCategory category = request.getCategory();
-        IncidentStatus status = request.getStatus();
-        String incidentNumber = request.getIncidentNumber();
         String description = request.getDescription();
+        if (description == null || description.isBlank())
+            description = "No description provided";
         Boolean safetyHazard = request.getSafetyHazard();
         Boolean operationalImpact = request.getOperationalImpact();
 
         Long assetId = request.getAssetId();
-        Long assignedToId = request.getAssignedToId();
-        Integer affectedArea = request.getAffectedArea();
-
-        LocalDateTime resolvedAt = request.getResolvedAt();
-        String unresolvedReason = request.getUnresolvedReason();
+        Integer affectedArea = request.getAffectedArea() == null ? 1 : request.getAffectedArea();
 
         Room foundRoom = roomRepository
                 .findById(roomId)
@@ -120,9 +117,6 @@ public class IncidentService {
         User foundReportedByUser = userRepository
                 .findById(reportedById)
                 .orElseThrow(() -> new RowNotFoundException(String.format("Unable to find the user with an ID of %d.", reportedById)));
-
-        if (incidentRepository.existsByIncidentNumber(incidentNumber))
-            throw new DuplicatedRowException("Incident number already exists.");
 
         Asset foundAsset = null;
         if (assetId != null) {
@@ -137,33 +131,21 @@ public class IncidentService {
         Incident incident = new Incident(
                 foundRoom,
                 foundReportedByUser,
-                incidentNumber,
+                "TMP-" + UUID.randomUUID(),
                 description,
                 safetyHazard,
                 operationalImpact,
                 affectedArea,
                 category,
                 priority,
-                status
+                IncidentStatus.REPORTED
         );
-
-        applyUnresolvedReason(incident, status, unresolvedReason);
 
         User assignedWorker = null;
         if (foundAsset != null) {
             incident.setAsset(foundAsset);
-
-            if (assignedToId == null && status == IncidentStatus.REPORTED)
-                assignedWorker = autoAssignToWorker(incident, foundAsset.getSpecialty());
+            assignedWorker = autoAssignToWorker(incident, foundAsset.getSpecialty());
         }
-        if (assignedToId != null) {
-            User foundAssignedToUser = userRepository
-                    .findById(assignedToId)
-                    .orElseThrow(() -> new RowNotFoundException(String.format("Unable to find the user with an ID of %d.", assignedToId)));
-            assignedWorker = assignIncident(incident, foundAssignedToUser);
-        }
-        if (resolvedAt != null)
-            incident.setResolvedAt(resolvedAt);
 
         // photo_path stores the Supabase filename returned by the microservice, not the local upload name.
         String photoFilename = incidentPhotoService.uploadIncidentPhoto(image, foundReportedByUser);
@@ -171,6 +153,7 @@ public class IncidentService {
         deletePhotoOnRollback(photoFilename, foundReportedByUser);
 
         Incident response = incidentRepository.save(incident);
+        response.setIncidentNumber(String.format(Locale.ROOT, "INC-%d-%06d", LocalDate.now().getYear(), response.getId()));
 
         // The notification FK requires the incident row to exist first.
         if (assignedWorker != null)

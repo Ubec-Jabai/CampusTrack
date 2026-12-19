@@ -34,12 +34,14 @@ public class IncidentController {
 
   // Create
   // admin can report for anyone, others can only report under their own account - CHRIS CHAN
-  @PreAuthorize("hasRole('ADMIN') or (hasAnyRole('WORKER', 'STUDENT') and #request.reportedById.toString() == authentication.name)")
+  @PreAuthorize("hasRole('ADMIN') or (hasAnyRole('WORKER', 'STUDENT') and (#request.reportedById == null or #request.reportedById.toString() == authentication.name))")
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public ResponseEntity<IncidentResponseDto> createIncident(
+          Authentication authentication,
           @Valid @RequestPart("incident") CreateIncidentRequestDto request,
           @RequestPart("image") MultipartFile image) {
-    return ResponseEntity.status(HttpStatus.CREATED).body(incidentService.createIncident(request, image));
+    return ResponseEntity.status(HttpStatus.CREATED)
+            .body(incidentService.createIncident(request, image, Long.parseLong(authentication.getName())));
   }
 
   // Read all

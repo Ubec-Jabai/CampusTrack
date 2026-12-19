@@ -1,29 +1,18 @@
 package com.jabai.campustrack.DTOs.Requests;
 
 import com.jabai.campustrack.Models.Enums.IncidentCategory;
-import com.jabai.campustrack.Models.Enums.IncidentStatus;
 import jakarta.validation.constraints.*;
-
-import java.time.LocalDateTime;
 
 public class CreateIncidentRequestDto {
     @NotNull(message = "Room ID is required.")
     private final Long roomId;
 
-    @NotNull(message = "Reporter ID is required.")
-    private final Long reportedById;
+    @NotNull(message = "Asset ID is required.")
+    private final Long assetId;
 
     @NotNull(message = "Category is required.")
     private final IncidentCategory category;
 
-    @NotNull(message = "Incident status is required.")
-    private final IncidentStatus status;
-
-    @NotBlank(message = "Incident number is required.")
-    @Size(max = 50, message = "Incident number must be 0 to 50 characters.")
-    private final String incidentNumber;
-
-    @NotBlank(message = "Description is required.")
     private final String description;
 
     @NotNull(message = "Safety hazard is required.")
@@ -32,60 +21,38 @@ public class CreateIncidentRequestDto {
     @NotNull(message = "Operational impact is required.")
     private final Boolean operationalImpact;
 
-    @NotNull(message = "Affected area is required.")
+    @Min(value = 1, message = "Affected area must be at least 1.")
     private final Integer affectedArea;
 
-    @NotNull(message = "Asset ID is required.")
-    private final Long assetId;
-
-    private final Long assignedToId;
-    private final LocalDateTime resolvedAt;
-
-    @Size(max = 500, message = "Unresolved reason must be 0 to 500 characters only.")
-    private final String unresolvedReason;
+    private final Long reportedById;
 
     public CreateIncidentRequestDto(
             Long roomId,
-            Long reportedById,
+            Long assetId,
             IncidentCategory category,
-            IncidentStatus status,
-            String incidentNumber,
             String description,
             Boolean safetyHazard,
             Boolean operationalImpact,
-            Long assetId,
-            Long assignedToId,
             Integer affectedArea,
-            LocalDateTime resolvedAt,
-            String unresolvedReason
+            Long reportedById
     ) {
         this.roomId = roomId;
-        this.reportedById = reportedById;
+        this.assetId = assetId;
         this.category = category;
-        this.status = status;
-        this.incidentNumber = incidentNumber;
         this.description = description;
         this.safetyHazard = safetyHazard;
         this.operationalImpact = operationalImpact;
-        this.assetId = assetId;
-        this.assignedToId = assignedToId;
         this.affectedArea = affectedArea;
-        this.resolvedAt = resolvedAt;
-        this.unresolvedReason = unresolvedReason;
+        this.reportedById = reportedById;
     }
 
     // Getters
     public Long getRoomId() { return roomId; }
-    public Long getReportedById() { return reportedById; }
+    public Long getAssetId() { return assetId; }
     public IncidentCategory getCategory() { return category; }
     public String getDescription() { return description; }
     public Boolean getSafetyHazard() { return safetyHazard; }
     public Boolean getOperationalImpact() { return operationalImpact; }
-    public Long getAssetId() { return assetId; }
-    public Long getAssignedToId() { return assignedToId; }
     public Integer getAffectedArea() { return affectedArea; }
-    public LocalDateTime getResolvedAt() { return resolvedAt; }
-    public String getUnresolvedReason() { return unresolvedReason; }
-    public String getIncidentNumber() { return incidentNumber; }
-    public IncidentStatus getStatus() { return status; }
+    public Long getReportedById() { return reportedById; }
 }
