@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CheckIcon } from "lucide-react";
+import { CheckboxButton, CheckboxField } from "react-aria-components";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,6 +43,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [agreesToPrivacyPolicy, setAgreesToPrivacyPolicy] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -57,6 +60,11 @@ export default function RegisterPage() {
 
     if (password !== passwordConfirmation) {
       setError("Passwords do not match.");
+      return;
+    }
+
+    if (!agreesToPrivacyPolicy) {
+      setError("Please agree to the Privacy Policy to create an account.");
       return;
     }
 
@@ -266,6 +274,43 @@ export default function RegisterPage() {
                     />
                   </Field>
                 </div>
+                <CheckboxField
+                  isSelected={agreesToPrivacyPolicy}
+                  onChange={setAgreesToPrivacyPolicy}
+                  isRequired
+                  validationBehavior="aria"
+                  isDisabled={isSubmitting || isLoading}
+                  className="flex flex-col gap-2"
+                >
+                  <CheckboxButton className="group flex w-full cursor-pointer items-start gap-3 text-left data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-sm border border-input bg-background text-primary-foreground transition-colors group-data-[selected]:border-primary group-data-[selected]:bg-primary group-data-[focus-visible]:ring-3 group-data-[focus-visible]:ring-ring/30"
+                    >
+                      <CheckIcon
+                        aria-hidden="true"
+                        className="size-3.5 opacity-0 transition-opacity group-data-[selected]:opacity-100"
+                      />
+                    </span>
+                    <span className="leading-snug">
+                      I have read and agree to the{" "}
+                      <Link
+                        href="/privacy-policy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        Privacy Policy
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </Link>
+                      <span className="text-destructive" aria-hidden="true">
+                        {" "}
+                        *
+                      </span>
+                    </span>
+                  </CheckboxButton>
+                </CheckboxField>
                 {error && <FieldError>{error}</FieldError>}
                 <p className="text-center text-muted-foreground">
                   Already have an account?{" "}
