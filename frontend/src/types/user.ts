@@ -1,4 +1,5 @@
 import { UserRole } from "./auth";
+import type { Department } from "./department";
 
 export interface CreateUserRequestDto {
   firstName: string;
@@ -7,7 +8,7 @@ export interface CreateUserRequestDto {
   suffix?: string;
   phone?: string;
   studentNumber?: string;
-  department?: string;
+  department?: Department;
   email: string;
   password: string;
   userRole: UserRole;
@@ -26,7 +27,7 @@ export interface SearchUserParams {
   email?: string;
   userRole?: UserRole;
   studentNumber?: string;
-  department?: string;
+  department?: Department;
   from?: string;
   to?: string;
 }

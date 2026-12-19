@@ -135,7 +135,7 @@ One profile row per user. PK is also FK to `users.id` (`@MapsId`).
 | `suffix` | `VARCHAR(20)` | Yes | | e.g. Jr., III. |
 | `phone` | `VARCHAR(20)` | Yes | | Contact phone. |
 | `student_number` | `VARCHAR(50)` | Yes | UNIQUE (`uq_user_profiles_student_number`) | Optional student id. |
-| `department` | `VARCHAR(100)` | Yes | | Department / org unit. |
+| `department` | `VARCHAR(100)` | Yes | | Nullable `Department` enum value. |
 | `avatar_path` | `VARCHAR(500)` | Yes | | Avatar storage path. |
 
 ### Indexes / FKs

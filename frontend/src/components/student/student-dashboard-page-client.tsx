@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { StudentChangePasswordDialog } from "@/components/student/student-change-password-dialog";
 import { StudentEditProfileDialog } from "@/components/student/student-edit-profile-dialog";
+import { formatDepartment } from "@/lib/department";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 
 export function StudentDashboardPageClient() {
@@ -80,7 +81,7 @@ export function StudentDashboardPageClient() {
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Department</dt>
-              <dd>{profile?.department || "—"}</dd>
+              <dd>{formatDepartment(profile?.department)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Student number</dt>

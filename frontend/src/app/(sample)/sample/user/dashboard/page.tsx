@@ -24,6 +24,15 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DEPARTMENT_OPTIONS, formatDepartment, isDepartment } from "@/lib/department";
+import type { Department } from "@/types/department";
+import {
   Dialog,
   DialogDescription,
   DialogFooter,
@@ -47,7 +56,7 @@ export default function UserDashboardPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [studentNumber, setStudentNumber] = useState("");
-  const [department, setDepartment] = useState("");
+  const [department, setDepartment] = useState<Department | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -74,7 +83,7 @@ export default function UserDashboardPage() {
       setEmail(data.email);
       setPhone(data.profile?.phone ?? "");
       setStudentNumber(data.profile?.studentNumber ?? "");
-      setDepartment(data.profile?.department ?? "");
+      setDepartment(data.profile?.department ?? null);
     } catch (cause: unknown) {
       setError(
         cause instanceof Error ? cause.message : "Failed to load user profile."
@@ -127,7 +136,7 @@ export default function UserDashboardPage() {
       setEmail(updatedProfile.email);
       setPhone(updatedProfile.profile?.phone ?? "");
       setStudentNumber(updatedProfile.profile?.studentNumber ?? "");
-      setDepartment(updatedProfile.profile?.department ?? "");
+      setDepartment(updatedProfile.profile?.department ?? null);
       toast.success("Profile updated successfully.");
     } catch (cause: unknown) {
       setProfileError(cause instanceof Error ? cause.message : "Failed to update profile.");
@@ -249,7 +258,9 @@ export default function UserDashboardPage() {
                   {profile.profile?.department && (
                     <div>
                       <p className="text-muted-foreground">Department</p>
-                      <p className="font-semibold">{profile.profile?.department}</p>
+                      <p className="font-semibold">
+                        {formatDepartment(profile.profile?.department)}
+                      </p>
                     </div>
                   )}
                   <div>
@@ -334,8 +345,31 @@ export default function UserDashboardPage() {
                       </Field>
                     )}
                     <Field>
-                      <FieldLabel htmlFor="profile-department">Department</FieldLabel>
-                      <Input id="profile-department" name="department" value={department} maxLength={100} onChange={(event) => setDepartment(event.target.value)} />
+                      <FieldLabel>Department</FieldLabel>
+                      <Select
+                        className="w-full"
+                        selectedKey={department ?? 0}
+                        onSelectionChange={(key) => {
+                          if (key === 0) {
+                            setDepartment(null);
+                          } else if (typeof key === "string" && isDepartment(key)) {
+                            setDepartment(key);
+                          }
+                        }}
+                        aria-label="Department"
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem id={0}>Not set</SelectItem>
+                          {DEPARTMENT_OPTIONS.map((option) => (
+                            <SelectItem key={option.id} id={option.id}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Field>
                     {profileError && <FieldError>{profileError}</FieldError>}
                     <Button type="submit" isDisabled={isSavingProfile}>

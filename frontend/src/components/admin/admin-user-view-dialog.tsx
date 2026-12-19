@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { formatDepartment } from "@/lib/department";
 import {
   formatDateTime,
   formatEnum,
@@ -52,7 +53,7 @@ export function UserViewDialog({ trigger, user }: UserViewDialogProps) {
           </div>
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">Department</dt>
-            <dd>{profile?.department || "—"}</dd>
+            <dd>{formatDepartment(profile?.department)}</dd>
           </div>
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">Availability</dt>

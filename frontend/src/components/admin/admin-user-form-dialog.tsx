@@ -29,7 +29,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createUser, updateUser } from "@/lib/api/api-admin-users";
+import { DEPARTMENT_OPTIONS, isDepartment } from "@/lib/department";
 import { UserRole } from "@/types/auth";
+import type { Department } from "@/types/department";
 import type { UserProfileResponseDto } from "@/types/profile";
 import type { UpdateUserRequestDto } from "@/types/user";
 
@@ -60,7 +62,6 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
   const passwordId = useId();
   const phoneId = useId();
   const studentNumberId = useId();
-  const departmentId = useId();
   const profile = user?.profile ?? null;
   const [isOpen, setIsOpen] = useState(false);
   const [firstName, setFirstName] = useState(profile?.firstName ?? "");
@@ -79,7 +80,9 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
   const [studentNumber, setStudentNumber] = useState(
     profile?.studentNumber ?? ""
   );
-  const [department, setDepartment] = useState(profile?.department ?? "");
+  const [department, setDepartment] = useState<Department | null>(
+    profile?.department ?? null
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -104,7 +107,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       setAvailable(profile?.available ?? null);
       setPhone(profile?.phone ?? "");
       setStudentNumber(profile?.studentNumber ?? "");
-      setDepartment(profile?.department ?? "");
+      setDepartment(profile?.department ?? null);
       setError(null);
     }
   }
@@ -152,7 +155,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
           suffix: suffix.trim() || undefined,
           phone: phone.trim() || undefined,
           studentNumber: studentNumber.trim() || undefined,
-          department: department.trim() || undefined,
+          department: department ?? undefined,
           email: trimmedEmail,
           password,
           userRole,
@@ -286,14 +289,31 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                   />
                 </Field>
                 <Field className="sm:col-span-2">
-                  <FieldLabel htmlFor={departmentId}>Department</FieldLabel>
-                  <Input
-                    id={departmentId}
-                    name="department"
-                    value={department}
-                    maxLength={100}
-                    onChange={(event) => setDepartment(event.target.value)}
-                  />
+                  <FieldLabel>Department</FieldLabel>
+                  <Select
+                    className="w-full"
+                    selectedKey={department ?? 0}
+                    onSelectionChange={(key) => {
+                      if (key === 0) {
+                        setDepartment(null);
+                      } else if (typeof key === "string" && isDepartment(key)) {
+                        setDepartment(key);
+                      }
+                    }}
+                    aria-label="Department"
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem id={0}>Not set</SelectItem>
+                      {DEPARTMENT_OPTIONS.map((option) => (
+                        <SelectItem key={option.id} id={option.id}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor={emailId}>Email</FieldLabel>

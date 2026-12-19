@@ -1,3 +1,5 @@
+import type { Department } from "./department";
+
 export enum UserRole {
   ADMIN = "ADMIN",
   WORKER = "WORKER",
@@ -22,7 +24,7 @@ export interface RegisterUserRequestDto {
   suffix?: string;
   phone?: string;
   studentNumber?: string;
-  department?: string;
+  department?: Department;
   email: string;
   password: string;
   passwordConfirmation: string;

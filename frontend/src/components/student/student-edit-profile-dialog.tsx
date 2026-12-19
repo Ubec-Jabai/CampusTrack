@@ -20,7 +20,16 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { updateProfile } from "@/lib/api/api-profile";
+import { DEPARTMENT_OPTIONS, isDepartment } from "@/lib/department";
+import type { Department } from "@/types/department";
 import type {
   UpdateUserProfileRequestDto,
   UserProfileResponseDto,
@@ -42,7 +51,6 @@ export function StudentEditProfileDialog({
   const emailId = useId();
   const phoneId = useId();
   const studentNumberId = useId();
-  const departmentId = useId();
   const profile = user.profile;
   const hasStudentNumber = Boolean(profile?.studentNumber?.trim());
   const [isOpen, setIsOpen] = useState(false);
@@ -55,7 +63,9 @@ export function StudentEditProfileDialog({
   const [studentNumber, setStudentNumber] = useState(
     profile?.studentNumber ?? ""
   );
-  const [department, setDepartment] = useState(profile?.department ?? "");
+  const [department, setDepartment] = useState<Department | null>(
+    profile?.department ?? null
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -70,7 +80,7 @@ export function StudentEditProfileDialog({
       setEmail(user.email);
       setPhone(profile?.phone ?? "");
       setStudentNumber(profile?.studentNumber ?? "");
-      setDepartment(profile?.department ?? "");
+      setDepartment(profile?.department ?? null);
       setError(null);
     }
   }
@@ -104,7 +114,7 @@ export function StudentEditProfileDialog({
       suffix: suffix.trim(),
       email: trimmedEmail,
       phone: phone.trim(),
-      department: department.trim(),
+      department,
     };
 
     if (!hasStudentNumber) {
@@ -207,14 +217,31 @@ export function StudentEditProfileDialog({
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor={departmentId}>Department</FieldLabel>
-                <Input
-                  id={departmentId}
-                  name="department"
-                  value={department}
-                  maxLength={100}
-                  onChange={(event) => setDepartment(event.target.value)}
-                />
+                <FieldLabel>Department</FieldLabel>
+                <Select
+                  className="w-full"
+                  selectedKey={department ?? 0}
+                  onSelectionChange={(key) => {
+                    if (key === 0) {
+                      setDepartment(null);
+                    } else if (typeof key === "string" && isDepartment(key)) {
+                      setDepartment(key);
+                    }
+                  }}
+                  aria-label="Department"
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem id={0}>Not set</SelectItem>
+                    {DEPARTMENT_OPTIONS.map((option) => (
+                      <SelectItem key={option.id} id={option.id}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
               <Field className="sm:col-span-2">
                 <FieldLabel htmlFor={studentNumberId}>Student number</FieldLabel>

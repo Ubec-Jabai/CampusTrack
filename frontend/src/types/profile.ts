@@ -1,4 +1,5 @@
 import { UserRole } from "./auth";
+import type { Department } from "./department";
 
 export interface ProfileDto {
   firstName: string;
@@ -7,7 +8,7 @@ export interface ProfileDto {
   suffix: string | null;
   phone: string | null;
   studentNumber: string | null;
-  department: string | null;
+  department: Department | null;
   avatarPath: string | null;
   available: boolean | null;
   lastAssignedAt: string | null;
@@ -23,7 +24,7 @@ export interface UpdateUserProfileRequestDto {
   suffix?: string;
   phone?: string;
   studentNumber?: string;
-  department?: string;
+  department?: Department | null;
 }
 
 export interface UpdateUserPasswordRequestDto {

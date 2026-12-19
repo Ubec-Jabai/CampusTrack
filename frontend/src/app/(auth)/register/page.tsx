@@ -22,7 +22,9 @@ import {
 } from "@/components/ui/select";
 import { register } from "@/lib/api/api-auth";
 import { roleHome } from "@/lib/auth/role-home";
+import { DEPARTMENT_OPTIONS, isDepartment } from "@/lib/department";
 import { useAuth } from "@/components/hooks/use-auth";
+import type { Department } from "@/types/department";
 
 const SUFFIX_OPTIONS = ["Jr.", "Sr.", "II", "III", "IV", "V"];
 
@@ -35,7 +37,7 @@ export default function RegisterPage() {
   const [suffix, setSuffix] = useState("");
   const [phone, setPhone] = useState("");
   const [studentNumber, setStudentNumber] = useState("");
-  const [department, setDepartment] = useState("");
+  const [department, setDepartment] = useState<Department | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -68,7 +70,7 @@ export default function RegisterPage() {
         suffix: suffix || undefined,
         phone: phone.trim() || undefined,
         studentNumber: studentNumber.trim() || undefined,
-        department: department.trim() || undefined,
+        department: department ?? undefined,
         email,
         password,
         passwordConfirmation,
@@ -192,15 +194,31 @@ export default function RegisterPage() {
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor="department">Department</FieldLabel>
-                    <Input
-                      id="department"
-                      name="department"
-                      type="text"
-                      value={department}
-                      onChange={(event) => setDepartment(event.target.value)}
-                      maxLength={100}
-                    />
+                    <FieldLabel>Department</FieldLabel>
+                    <Select
+                      className="w-full"
+                      selectedKey={department ?? 0}
+                      onSelectionChange={(key) => {
+                        if (key === 0) {
+                          setDepartment(null);
+                        } else if (typeof key === "string" && isDepartment(key)) {
+                          setDepartment(key);
+                        }
+                      }}
+                      aria-label="Department"
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem id={0}>Not set</SelectItem>
+                        {DEPARTMENT_OPTIONS.map((option) => (
+                          <SelectItem key={option.id} id={option.id}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="email">

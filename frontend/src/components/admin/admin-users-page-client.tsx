@@ -20,7 +20,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getUsers, searchUsers } from "@/lib/api/api-admin-users";
+import { DEPARTMENT_OPTIONS, isDepartment } from "@/lib/department";
 import { UserRole } from "@/types/auth";
+import type { Department } from "@/types/department";
 import type { UserProfileResponseDto } from "@/types/profile";
 import type { PageMeta } from "@/types/page";
 
@@ -30,7 +32,7 @@ interface UserFilters {
   email: string;
   userRole: UserRole | null;
   studentNumber: string;
-  department: string;
+  department: Department | null;
   from: string;
   to: string;
 }
@@ -41,7 +43,7 @@ const EMPTY_FILTERS: UserFilters = {
   email: "",
   userRole: null,
   studentNumber: "",
-  department: "",
+  department: null,
   from: "",
   to: "",
 };
@@ -53,7 +55,7 @@ function hasActiveFilters(filters: UserFilters): boolean {
     filters.email !== "" ||
     filters.userRole !== null ||
     filters.studentNumber !== "" ||
-    filters.department !== "" ||
+    filters.department !== null ||
     filters.from !== "" ||
     filters.to !== ""
   );
@@ -79,7 +81,7 @@ export function UsersPageClient() {
               email: activeFilters.email || undefined,
               userRole: activeFilters.userRole ?? undefined,
               studentNumber: activeFilters.studentNumber || undefined,
-              department: activeFilters.department || undefined,
+              department: activeFilters.department ?? undefined,
               from: activeFilters.from || undefined,
               to: activeFilters.to || undefined,
               page: targetPage,
@@ -267,18 +269,31 @@ export function UsersPageClient() {
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="user-filter-department">
-                Department
-              </FieldLabel>
-              <Input
-                id="user-filter-department"
-                name="department"
-                value={filters.department}
-                maxLength={100}
-                onChange={(event) =>
-                  setFilters({ ...filters, department: event.target.value })
-                }
-              />
+              <FieldLabel>Department</FieldLabel>
+              <Select
+                className="w-full"
+                selectedKey={filters.department ?? 0}
+                onSelectionChange={(key) => {
+                  if (key === 0) {
+                    setFilters({ ...filters, department: null });
+                  } else if (typeof key === "string" && isDepartment(key)) {
+                    setFilters({ ...filters, department: key });
+                  }
+                }}
+                aria-label="Department"
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem id={0}>All departments</SelectItem>
+                  {DEPARTMENT_OPTIONS.map((option) => (
+                    <SelectItem key={option.id} id={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
             <Field>
               <FieldLabel htmlFor="user-filter-from">Created from</FieldLabel>

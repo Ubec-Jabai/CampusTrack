@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getWorkerStatistics } from "@/lib/api/api-statistics";
+import { formatDepartment } from "@/lib/department";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 import type { WorkerStatisticsResponseDto } from "@/types/statistics";
 
@@ -151,7 +152,7 @@ export function WorkerDashboardPageClient() {
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Department</dt>
-              <dd>{profile?.department || "—"}</dd>
+              <dd>{formatDepartment(profile?.department)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Availability</dt>

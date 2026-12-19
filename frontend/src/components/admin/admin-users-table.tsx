@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDepartment } from "@/lib/department";
 import { formatDateTime, formatEnum } from "@/lib/format";
 import type { UserProfileResponseDto } from "@/types/profile";
 
@@ -66,7 +67,7 @@ export function UsersTable({
             <TableCell>{getUserName(user)}</TableCell>
             <TableCell>{user.email}</TableCell>
             <TableCell>{formatEnum(user.userRole)}</TableCell>
-            <TableCell>{user.profile?.department || "—"}</TableCell>
+            <TableCell>{formatDepartment(user.profile?.department)}</TableCell>
             <TableCell>{formatDateTime(user.createdAt)}</TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">

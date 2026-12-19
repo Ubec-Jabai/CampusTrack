@@ -113,7 +113,7 @@ export default adminUsersApi;
 // Usage:
 // const users = await adminUsersApi.getUsers({ page: 1 });
 // const user = await adminUsersApi.getUser(1);
-// const found = await adminUsersApi.searchUsers({ userRole: UserRole.WORKER, department: "IT" });
+// const found = await adminUsersApi.searchUsers({ userRole: UserRole.WORKER });
 // const created = await adminUsersApi.createUser({ firstName: "Jane", lastName: "Doe", email: "jane@example.com", password: "secretPassword", userRole: UserRole.WORKER });
 // const updated = await adminUsersApi.updateUser(1, { userRole: UserRole.ADMIN, available: true });
 // await adminUsersApi.deleteUser(1);
