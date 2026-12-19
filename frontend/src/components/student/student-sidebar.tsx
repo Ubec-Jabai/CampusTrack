@@ -22,6 +22,7 @@ const navItems = [
   { href: "/student/buildings", label: "Buildings" },
   { href: "/student/rooms", label: "Rooms" },
   { href: "/student/assets", label: "Assets" },
+  { href: "/student/incidents", label: "Incidents" },
 ];
 
 export function StudentSidebar() {
