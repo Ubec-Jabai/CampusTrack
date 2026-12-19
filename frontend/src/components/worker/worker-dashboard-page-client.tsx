@@ -9,6 +9,7 @@ import {
   CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -134,7 +135,7 @@ export function WorkerDashboardPageClient() {
         <CardHeader>
           <CardTitle>Worker profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
-          <CardAction>
+          <CardAction className="hidden sm:block">
             <div className="flex flex-wrap justify-end gap-2">
               <WorkerAvailabilityButton
                 available={profile?.available ?? null}
@@ -186,6 +187,23 @@ export function WorkerDashboardPageClient() {
             </div>
           </dl>
         </CardContent>
+        <CardFooter className="justify-end sm:hidden">
+          <div className="flex flex-wrap justify-end gap-2">
+            <WorkerAvailabilityButton
+              available={profile?.available ?? null}
+              onUpdated={() => {
+                void checkAuth();
+              }}
+            />
+            <WorkerEditProfileDialog
+              user={user}
+              onSaved={() => {
+                void checkAuth();
+              }}
+            />
+            <WorkerChangePasswordDialog />
+          </div>
+        </CardFooter>
       </Card>
 
       <section className="flex flex-col gap-4">

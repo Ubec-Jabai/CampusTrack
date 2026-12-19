@@ -7,6 +7,7 @@ import {
   CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -49,7 +50,7 @@ export function StudentDashboardPageClient() {
         <CardHeader>
           <CardTitle>Student profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
-          <CardAction>
+          <CardAction className="hidden sm:block">
             <div className="flex flex-wrap justify-end gap-2">
               <StudentEditProfileDialog
                 user={user}
@@ -93,6 +94,17 @@ export function StudentDashboardPageClient() {
             </div>
           </dl>
         </CardContent>
+        <CardFooter className="justify-end sm:hidden">
+          <div className="flex flex-wrap justify-end gap-2">
+            <StudentEditProfileDialog
+              user={user}
+              onSaved={() => {
+                void checkAuth();
+              }}
+            />
+            <StudentChangePasswordDialog />
+          </div>
+        </CardFooter>
       </Card>
     </div>
   );

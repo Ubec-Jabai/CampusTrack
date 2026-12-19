@@ -11,6 +11,7 @@ import {
   CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -97,7 +98,7 @@ export function AdminDashboardPageClient() {
           <CardTitle>Admin profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
           {user && (
-            <CardAction>
+            <CardAction className="hidden sm:block">
               <div className="flex flex-wrap justify-end gap-2">
                 <AdminEditProfileDialog
                   user={user}
@@ -134,6 +135,19 @@ export function AdminDashboardPageClient() {
             </div>
           </dl>
         </CardContent>
+        {user && (
+          <CardFooter className="justify-end sm:hidden">
+            <div className="flex flex-wrap justify-end gap-2">
+              <AdminEditProfileDialog
+                user={user}
+                onSaved={() => {
+                  void checkAuth();
+                }}
+              />
+              <AdminChangePasswordDialog />
+            </div>
+          </CardFooter>
+        )}
       </Card>
 
       <section className="flex flex-col gap-4">
