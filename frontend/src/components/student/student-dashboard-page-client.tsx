@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { StudentChangePasswordDialog } from "@/components/student/student-change-password-dialog";
 import { StudentEditProfileDialog } from "@/components/student/student-edit-profile-dialog";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 
@@ -48,12 +49,15 @@ export function StudentDashboardPageClient() {
           <CardTitle>Student profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
           <CardAction>
-            <StudentEditProfileDialog
-              user={user}
-              onSaved={() => {
-                void checkAuth();
-              }}
-            />
+            <div className="flex flex-wrap justify-end gap-2">
+              <StudentEditProfileDialog
+                user={user}
+                onSaved={() => {
+                  void checkAuth();
+                }}
+              />
+              <StudentChangePasswordDialog />
+            </div>
           </CardAction>
         </CardHeader>
         <CardContent>
