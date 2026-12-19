@@ -1,8 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
-import { USER_ROLE_OPTIONS, isUserRole } from "@/components/admin/admin-user-options";
+import {
+  SPECIALTY_OPTIONS,
+  USER_ROLE_OPTIONS,
+  isSpecialty,
+  isUserRole,
+} from "@/components/admin/admin-user-options";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,10 +40,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createUser, updateUser } from "@/lib/api/api-admin-users";
+import {
+  createWorkerSpecialty,
+  deleteWorkerSpecialty,
+  getWorkerSpecialties,
+  updateWorkerSpecialty,
+} from "@/lib/api/api-worker-specialties";
 import { DEPARTMENT_OPTIONS, isDepartment } from "@/lib/department";
 import { UserRole } from "@/types/auth";
 import type { Department } from "@/types/department";
 import type { UserProfileResponseDto } from "@/types/profile";
+import type { Specialty } from "@/types/specialty";
 import type { UpdateUserRequestDto } from "@/types/user";
 
 interface UserFormDialogProps {
@@ -46,6 +64,8 @@ const AVAILABILITY_OPTIONS: { id: string; label: string }[] = [
   { id: "unavailable", label: "Unavailable" },
 ];
 
+const SUFFIX_OPTIONS = ["Jr.", "Sr.", "II", "III", "IV", "V"];
+
 function getAvailabilityLabel(available: boolean | null): string {
   if (available === null) {
     return "Not set";
@@ -53,11 +73,35 @@ function getAvailabilityLabel(available: boolean | null): string {
   return available ? "Available" : "Unavailable";
 }
 
+async function replaceWorkerSpecialty(
+  userId: number,
+  selected: Specialty,
+  existing: Specialty[]
+): Promise<void> {
+  if (existing.length === 0) {
+    await createWorkerSpecialty({ userId, specialty: selected });
+    return;
+  }
+
+  const [primary, ...others] = existing;
+
+  if (!existing.includes(selected)) {
+    await updateWorkerSpecialty(userId, primary, { specialty: selected });
+  } else if (primary !== selected) {
+    await deleteWorkerSpecialty(userId, primary);
+  }
+
+  for (const specialty of others) {
+    if (specialty !== selected) {
+      await deleteWorkerSpecialty(userId, specialty);
+    }
+  }
+}
+
 export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) {
   const firstNameId = useId();
   const middleNameId = useId();
   const lastNameId = useId();
-  const suffixId = useId();
   const emailId = useId();
   const passwordId = useId();
   const phoneId = useId();
@@ -70,9 +114,14 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
   const [suffix, setSuffix] = useState(profile?.suffix ?? "");
   const [email, setEmail] = useState(user?.email ?? "");
   const [password, setPassword] = useState("");
-  const [userRole, setUserRole] = useState<UserRole | null>(
-    user?.userRole ?? null
+  const [userRole, setUserRole] = useState<UserRole>(
+    user?.userRole ?? UserRole.STUDENT
   );
+  const [specialty, setSpecialty] = useState<Specialty | null>(null);
+  const [workerSpecialties, setWorkerSpecialties] = useState<Specialty[] | null>(
+    null
+  );
+  const [isLoadingSpecialties, setIsLoadingSpecialties] = useState(false);
   const [available, setAvailable] = useState<boolean | null>(
     profile?.available ?? null
   );
@@ -87,6 +136,14 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEditing = user !== undefined;
+  const editingUserId = user?.id;
+  const showsStudentDetails = userRole === UserRole.STUDENT;
+  const editDescription =
+    userRole === UserRole.ADMIN
+      ? "Update this user's role or password."
+      : userRole === UserRole.WORKER
+        ? "Update this user's role, availability, specialty, or password."
+        : "Update this user's role, availability, or password.";
   const submitLabel = isSubmitting
     ? "Saving..."
     : isEditing
@@ -103,7 +160,10 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       setSuffix(profile?.suffix ?? "");
       setEmail(user?.email ?? "");
       setPassword("");
-      setUserRole(user?.userRole ?? null);
+      setUserRole(user?.userRole ?? UserRole.STUDENT);
+      setSpecialty(null);
+      setWorkerSpecialties(null);
+      setIsLoadingSpecialties(false);
       setAvailable(profile?.available ?? null);
       setPhone(profile?.phone ?? "");
       setStudentNumber(profile?.studentNumber ?? "");
@@ -111,6 +171,59 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       setError(null);
     }
   }
+
+  useEffect(() => {
+    let isMounted = false;
+
+    function main() {
+      if (
+        !isOpen ||
+        editingUserId === undefined ||
+        userRole !== UserRole.WORKER
+      ) {
+        setIsLoadingSpecialties(false);
+        return;
+      }
+
+      isMounted = true;
+      setIsLoadingSpecialties(true);
+      setSpecialty(null);
+      setWorkerSpecialties(null);
+
+      getWorkerSpecialties(editingUserId)
+        .then((items) => {
+          if (!isMounted) {
+            return;
+          }
+
+          const specialties = items.map((item) => item.specialty);
+          setWorkerSpecialties(specialties);
+          setSpecialty(specialties[0] ?? null);
+        })
+        .catch((cause: unknown) => {
+          if (!isMounted) {
+            return;
+          }
+
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Failed to load worker specialty."
+          );
+        })
+        .finally(() => {
+          if (isMounted) {
+            setIsLoadingSpecialties(false);
+          }
+        });
+    }
+
+    main();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen, editingUserId, userRole]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -139,8 +252,8 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
         return;
       }
 
-      if (!userRole) {
-        setError("User role is required.");
+      if (userRole === UserRole.WORKER && !specialty) {
+        setError("Specialty is required.");
         return;
       }
 
@@ -148,18 +261,39 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       setError(null);
 
       try {
-        await createUser({
+        const createdUser = await createUser({
           firstName: trimmedFirstName,
           middleName: middleName.trim() || undefined,
           lastName: trimmedLastName,
           suffix: suffix.trim() || undefined,
           phone: phone.trim() || undefined,
-          studentNumber: studentNumber.trim() || undefined,
-          department: department ?? undefined,
+          studentNumber: showsStudentDetails
+            ? studentNumber.trim() || undefined
+            : undefined,
+          department: showsStudentDetails ? department ?? undefined : undefined,
           email: trimmedEmail,
           password,
           userRole,
         });
+
+        if (userRole === UserRole.WORKER && specialty) {
+          try {
+            await createWorkerSpecialty({
+              userId: createdUser.id,
+              specialty,
+            });
+          } catch (cause: unknown) {
+            toast.error(
+              cause instanceof Error
+                ? `User created, but assigning the specialty failed: ${cause.message}`
+                : "User created, but assigning the specialty failed."
+            );
+            setIsOpen(false);
+            onSaved();
+            return;
+          }
+        }
+
         toast.success("User created.");
         setIsOpen(false);
         onSaved();
@@ -173,14 +307,20 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       return;
     }
 
-    if (!userRole) {
-      setError("User role is required.");
-      return;
-    }
-
     if (password !== "" && password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
+    }
+
+    if (userRole === UserRole.WORKER) {
+      if (!specialty) {
+        setError("Specialty is required.");
+        return;
+      }
+      if (workerSpecialties === null) {
+        setError("Unable to load the worker's current specialty.");
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -190,12 +330,39 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
     if (password !== "") {
       payload.password = password;
     }
-    if (available !== null) {
+    if (userRole !== UserRole.ADMIN && available !== null) {
       payload.available = available;
     }
 
     try {
       await updateUser(user.id, payload);
+
+      if (
+        userRole === UserRole.WORKER &&
+        specialty &&
+        workerSpecialties !== null
+      ) {
+        const currentSpecialty = workerSpecialties[0] ?? null;
+        if (specialty !== currentSpecialty) {
+          try {
+            await replaceWorkerSpecialty(
+              user.id,
+              specialty,
+              workerSpecialties
+            );
+          } catch (cause: unknown) {
+            toast.error(
+              cause instanceof Error
+                ? `User updated, but updating the specialty failed: ${cause.message}`
+                : "User updated, but updating the specialty failed."
+            );
+            setIsOpen(false);
+            onSaved();
+            return;
+          }
+        }
+      }
+
       toast.success("User updated.");
       setIsOpen(false);
       onSaved();
@@ -216,7 +383,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
           <DialogTitle>{isEditing ? "Edit user" : "New user"}</DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Update this user's role, availability, or password."
+              ? editDescription
               : "Add a new user account to the campus."}
           </DialogDescription>
         </DialogHeader>
@@ -257,16 +424,36 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                   />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor={suffixId}>Suffix</FieldLabel>
-                  <Input
-                    id={suffixId}
-                    name="suffix"
-                    value={suffix}
-                    maxLength={20}
-                    onChange={(event) => setSuffix(event.target.value)}
-                  />
+                  <FieldLabel>Suffix</FieldLabel>
+                  <Select
+                    className="w-full"
+                    selectedKey={suffix || null}
+                    onSelectionChange={(key) => {
+                      if (key === "none") {
+                        setSuffix("");
+                      } else if (typeof key === "string") {
+                        setSuffix(key);
+                      }
+                    }}
+                    placeholder="Select suffix"
+                    aria-label="Suffix"
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem id="none">None</SelectItem>
+                      {SUFFIX_OPTIONS.map((option) => (
+                        <SelectItem key={option} id={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
-                <Field>
+                <Field
+                  className={showsStudentDetails ? undefined : "sm:col-span-2"}
+                >
                   <FieldLabel htmlFor={phoneId}>Phone</FieldLabel>
                   <Input
                     id={phoneId}
@@ -276,45 +463,54 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                     onChange={(event) => setPhone(event.target.value)}
                   />
                 </Field>
-                <Field>
-                  <FieldLabel htmlFor={studentNumberId}>
-                    Student number
-                  </FieldLabel>
-                  <Input
-                    id={studentNumberId}
-                    name="studentNumber"
-                    value={studentNumber}
-                    maxLength={50}
-                    onChange={(event) => setStudentNumber(event.target.value)}
-                  />
-                </Field>
-                <Field className="sm:col-span-2">
-                  <FieldLabel>Department</FieldLabel>
-                  <Select
-                    className="w-full"
-                    selectedKey={department ?? 0}
-                    onSelectionChange={(key) => {
-                      if (key === 0) {
-                        setDepartment(null);
-                      } else if (typeof key === "string" && isDepartment(key)) {
-                        setDepartment(key);
-                      }
-                    }}
-                    aria-label="Department"
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem id={0}>Not set</SelectItem>
-                      {DEPARTMENT_OPTIONS.map((option) => (
-                        <SelectItem key={option.id} id={option.id}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
+                {showsStudentDetails && (
+                  <>
+                    <Field>
+                      <FieldLabel htmlFor={studentNumberId}>
+                        Student number
+                      </FieldLabel>
+                      <Input
+                        id={studentNumberId}
+                        name="studentNumber"
+                        value={studentNumber}
+                        maxLength={50}
+                        onChange={(event) =>
+                          setStudentNumber(event.target.value)
+                        }
+                      />
+                    </Field>
+                    <Field className="sm:col-span-2">
+                      <FieldLabel>Department</FieldLabel>
+                      <Select
+                        className="w-full"
+                        selectedKey={department ?? 0}
+                        onSelectionChange={(key) => {
+                          if (key === 0) {
+                            setDepartment(null);
+                          } else if (
+                            typeof key === "string" &&
+                            isDepartment(key)
+                          ) {
+                            setDepartment(key);
+                          }
+                        }}
+                        aria-label="Department"
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem id={0}>Not set</SelectItem>
+                          {DEPARTMENT_OPTIONS.map((option) => (
+                            <SelectItem key={option.id} id={option.id}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  </>
+                )}
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor={emailId}>Email</FieldLabel>
                   <Input
@@ -352,7 +548,35 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                 </SelectContent>
               </Select>
             </Field>
-            {isEditing && (
+            {userRole === UserRole.WORKER && (
+              <Field>
+                <FieldLabel>Specialty</FieldLabel>
+                <Select
+                  className="w-full"
+                  placeholder="Select a specialty"
+                  selectedKey={specialty}
+                  onSelectionChange={(key) => {
+                    if (typeof key === "string" && isSpecialty(key)) {
+                      setSpecialty(key);
+                    }
+                  }}
+                  isDisabled={isLoadingSpecialties}
+                  aria-label="Specialty"
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SPECIALTY_OPTIONS.map((option) => (
+                      <SelectItem key={option.id} id={option.id}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            )}
+            {isEditing && userRole !== UserRole.ADMIN && (
               <Field>
                 <FieldLabel>Availability</FieldLabel>
                 <Select
@@ -417,7 +641,10 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
               <DialogClose variant="outline" isDisabled={isSubmitting}>
                 Cancel
               </DialogClose>
-              <Button type="submit" isDisabled={isSubmitting}>
+              <Button
+                type="submit"
+                isDisabled={isSubmitting || isLoadingSpecialties}
+              >
                 {submitLabel}
               </Button>
             </DialogFooter>
