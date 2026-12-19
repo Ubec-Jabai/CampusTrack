@@ -15,6 +15,10 @@ export interface ProfileDto {
   createdAt: string;
 }
 
+export interface UpdateWorkerAvailabilityRequestDto {
+  available: boolean;
+}
+
 export interface UpdateUserProfileRequestDto {
   avatarPath?: string;
   email?: string;

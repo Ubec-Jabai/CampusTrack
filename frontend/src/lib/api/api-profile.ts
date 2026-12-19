@@ -2,12 +2,14 @@ import { apiClient } from "./api-client";
 import type {
   UpdateUserPasswordRequestDto,
   UpdateUserProfileRequestDto,
+  UpdateWorkerAvailabilityRequestDto,
   UserProfileResponseDto,
 } from "@/types/profile";
 
 export type {
   UpdateUserPasswordRequestDto,
   UpdateUserProfileRequestDto,
+  UpdateWorkerAvailabilityRequestDto,
   UserProfileResponseDto,
 };
 
@@ -19,6 +21,15 @@ export async function updateProfile(
   data: UpdateUserProfileRequestDto
 ): Promise<UserProfileResponseDto> {
   return apiClient.patch<UserProfileResponseDto>("/api/profile/me", data);
+}
+
+export async function updateAvailability(
+  data: UpdateWorkerAvailabilityRequestDto
+): Promise<UserProfileResponseDto> {
+  return apiClient.patch<UserProfileResponseDto>(
+    "/api/profile/me/availability",
+    data
+  );
 }
 
 export async function changePassword(
@@ -37,6 +48,7 @@ export async function deleteAccount(): Promise<void> {
 export const profileApi = {
   getProfile,
   updateProfile,
+  updateAvailability,
   changePassword,
   deleteAccount,
 };

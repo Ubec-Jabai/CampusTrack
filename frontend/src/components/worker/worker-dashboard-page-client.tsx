@@ -6,13 +6,16 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { WorkerAvailabilityButton } from "@/components/worker/worker-availability-button";
+import { WorkerChangePasswordDialog } from "@/components/worker/worker-change-password-dialog";
+import { WorkerEditProfileDialog } from "@/components/worker/worker-edit-profile-dialog";
 import { getWorkerStatistics } from "@/lib/api/api-statistics";
-import { formatDepartment } from "@/lib/department";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 import type { WorkerStatisticsResponseDto } from "@/types/statistics";
 
@@ -25,7 +28,7 @@ function formatAvailability(value: boolean | null): string {
 }
 
 export function WorkerDashboardPageClient() {
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading, checkAuth } = useAuth();
   const profile = user?.profile ?? null;
   const workerId = user?.id;
   const [statistics, setStatistics] =
@@ -107,7 +110,7 @@ export function WorkerDashboardPageClient() {
     );
   }
 
-  if (workerId === undefined) {
+  if (workerId === undefined || user === null) {
     return (
       <Alert variant="destructive">
         <AlertTitle>Unable to load your account</AlertTitle>
@@ -131,6 +134,23 @@ export function WorkerDashboardPageClient() {
         <CardHeader>
           <CardTitle>Worker profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
+          <CardAction>
+            <div className="flex flex-wrap justify-end gap-2">
+              <WorkerAvailabilityButton
+                available={profile?.available ?? null}
+                onUpdated={() => {
+                  void checkAuth();
+                }}
+              />
+              <WorkerEditProfileDialog
+                user={user}
+                onSaved={() => {
+                  void checkAuth();
+                }}
+              />
+              <WorkerChangePasswordDialog />
+            </div>
+          </CardAction>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -149,10 +169,6 @@ export function WorkerDashboardPageClient() {
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Phone</dt>
               <dd>{profile?.phone || "—"}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-muted-foreground">Department</dt>
-              <dd>{formatDepartment(profile?.department)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Availability</dt>
