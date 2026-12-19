@@ -1,5 +1,6 @@
 package com.jabai.campustrack.Repositories.Specifications;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import com.jabai.campustrack.Models.Enums.UserRole;
 import com.jabai.campustrack.Models.User;
 import jakarta.persistence.criteria.Path;
@@ -23,8 +24,12 @@ public final class UserSpecifications {
         return hasProfileKeyword("studentNumber", studentNumber);
     }
 
-    public static Specification<User> hasDepartment(String department) {
-        return hasProfileKeyword("department", department);
+    public static Specification<User> hasDepartment(Department department) {
+        return (root, query, cb) -> {
+            if (department == null)
+                return null;
+            return cb.equal(root.get("profile").get("department"), department);
+        };
     }
 
     public static Specification<User> hasEmailKeyword(String email) {

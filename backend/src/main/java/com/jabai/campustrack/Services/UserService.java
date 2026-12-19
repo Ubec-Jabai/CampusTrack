@@ -144,7 +144,7 @@ public class UserService {
         if (dto.getLastName() != null) profile.setLastName(dto.getLastName());
         if (dto.getSuffix() != null) profile.setSuffix(dto.getSuffix());
         if (dto.getPhone() != null) profile.setPhone(dto.getPhone());
-        if (dto.getDepartment() != null) profile.setDepartment(dto.getDepartment());
+        if (dto.hasDepartmentSpecified()) profile.setDepartment(dto.getDepartment());
         if (dto.getAvatarPath() != null) profile.setAvatarPath(dto.getAvatarPath());
 
         return UserProfileResponseDto.from(foundUser);

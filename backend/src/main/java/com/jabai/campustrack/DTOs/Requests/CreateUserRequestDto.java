@@ -1,5 +1,6 @@
 package com.jabai.campustrack.DTOs.Requests;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import com.jabai.campustrack.Models.Enums.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -27,8 +28,7 @@ public class CreateUserRequestDto {
   @Size(max = 50, message = "Student number must be 50 characters or fewer.")
   private String studentNumber;
 
-  @Size(max = 100, message = "Department must be 100 characters or fewer.")
-  private String department;
+  private Department department;
 
   @NotBlank(message = "Email is required.")
   @Email(message = "Please provide a valid email address.")
@@ -62,8 +62,8 @@ public class CreateUserRequestDto {
   public String getStudentNumber() { return studentNumber; }
   public void setStudentNumber(String studentNumber) { this.studentNumber = studentNumber; }
 
-  public String getDepartment() { return department; }
-  public void setDepartment(String department) { this.department = department; }
+  public Department getDepartment() { return department; }
+  public void setDepartment(Department department) { this.department = department; }
 
   public String getEmail() { return email; }
   public void setEmail(String email) { this.email = email; }

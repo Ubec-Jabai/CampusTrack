@@ -1,5 +1,6 @@
 package com.jabai.campustrack.DTOs.Responses;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import com.jabai.campustrack.Models.Enums.UserRole;
 import com.jabai.campustrack.Models.User;
 import com.jabai.campustrack.Models.UserProfile;
@@ -47,7 +48,7 @@ public class UserProfileResponseDto {
         private String suffix;
         private String phone;
         private String studentNumber;
-        private String department;
+        private Department department;
         private String avatarPath;
         private Boolean available;
         private LocalDateTime lastAssignedAt;
@@ -90,8 +91,8 @@ public class UserProfileResponseDto {
         public String getStudentNumber() { return studentNumber; }
         public void setStudentNumber(String studentNumber) { this.studentNumber = studentNumber; }
 
-        public String getDepartment() { return department; }
-        public void setDepartment(String department) { this.department = department; }
+        public Department getDepartment() { return department; }
+        public void setDepartment(Department department) { this.department = department; }
 
         public String getAvatarPath() { return avatarPath; }
         public void setAvatarPath(String avatarPath) { this.avatarPath = avatarPath; }

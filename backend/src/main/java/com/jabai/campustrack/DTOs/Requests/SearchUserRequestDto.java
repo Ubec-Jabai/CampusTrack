@@ -1,5 +1,6 @@
 package com.jabai.campustrack.DTOs.Requests;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import com.jabai.campustrack.Models.Enums.UserRole;
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -11,7 +12,7 @@ public class SearchUserRequestDto {
     private final String email;
     private final UserRole userRole;
     private final String studentNumber;
-    private final String department;
+    private final Department department;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private final LocalDate from;
@@ -25,7 +26,7 @@ public class SearchUserRequestDto {
             String email,
             UserRole userRole,
             String studentNumber,
-            String department,
+            Department department,
             LocalDate from,
             LocalDate to
     ) {
@@ -45,7 +46,7 @@ public class SearchUserRequestDto {
     public String getEmail() { return email; }
     public UserRole getUserRole() { return userRole; }
     public String getStudentNumber() { return studentNumber; }
-    public String getDepartment() { return department; }
+    public Department getDepartment() { return department; }
     public LocalDate getFrom() { return from; }
     public LocalDate getTo() { return to; }
 }

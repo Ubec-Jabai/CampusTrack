@@ -1,5 +1,6 @@
 package com.jabai.campustrack.DTOs.Requests;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -30,8 +31,8 @@ public class UpdateUserProfileRequestDto {
   @Size(max = 50, message = "Student number must be 50 characters or fewer.")
   private String studentNumber;
 
-  @Size(max = 100, message = "Department must be 100 characters or fewer.")
-  private String department;
+  private Department department;
+  private boolean departmentSpecified;
 
   @Size(max = 500, message = "Avatar path must be 500 characters or fewer.")
   private String avatarPath;
@@ -59,8 +60,13 @@ public class UpdateUserProfileRequestDto {
   public String getStudentNumber() { return studentNumber; }
   public void setStudentNumber(String studentNumber) { this.studentNumber = studentNumber; }
 
-  public String getDepartment() { return department; }
-  public void setDepartment(String department) { this.department = department; }
+  public Department getDepartment() { return department; }
+  public boolean hasDepartmentSpecified() { return departmentSpecified; }
+
+  public void setDepartment(Department department) {
+    this.department = department;
+    this.departmentSpecified = true;
+  }
 
   public String getAvatarPath() { return avatarPath; }
   public void setAvatarPath(String avatarPath) { this.avatarPath = avatarPath; }

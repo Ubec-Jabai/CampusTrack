@@ -1,5 +1,6 @@
 package com.jabai.campustrack.DTOs.Requests;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import com.jabai.campustrack.Validations.Interfaces.PasswordConfirmable;
 import com.jabai.campustrack.Validations.Interfaces.PasswordMatches;
 import jakarta.validation.constraints.Email;
@@ -28,8 +29,7 @@ public class RegisterUserRequestDto implements PasswordConfirmable {
   @Size(max = 50, message = "Student number must be 50 characters or fewer.")
   private String studentNumber;
 
-  @Size(max = 100, message = "Department must be 100 characters or fewer.")
-  private String department;
+  private Department department;
 
   @NotBlank(message = "Email is required.")
   @Email(message = "Please provide a valid email address.")
@@ -51,7 +51,7 @@ public class RegisterUserRequestDto implements PasswordConfirmable {
   public String getSuffix() { return suffix; }
   public String getPhone() { return phone; }
   public String getStudentNumber() { return studentNumber; }
-  public String getDepartment() { return department; }
+  public Department getDepartment() { return department; }
   public String getEmail() { return email; }
   public String getPassword() { return password; }
   public String getPasswordConfirmation() { return passwordConfirmation; }
@@ -63,7 +63,7 @@ public class RegisterUserRequestDto implements PasswordConfirmable {
   public void setSuffix(String suffix) { this.suffix = suffix; }
   public void setPhone(String phone) { this.phone = phone; }
   public void setStudentNumber(String studentNumber) { this.studentNumber = studentNumber; }
-  public void setDepartment(String department) { this.department = department; }
+  public void setDepartment(Department department) { this.department = department; }
   public void setEmail(String email) { this.email = email; }
   public void setPassword(String password) { this.password = password; }
   public void setPasswordConfirmation(String passwordConfirmation) { this.passwordConfirmation = passwordConfirmation; }

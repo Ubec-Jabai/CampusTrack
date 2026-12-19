@@ -1,5 +1,6 @@
 package com.jabai.campustrack.Models;
 
+import com.jabai.campustrack.Models.Enums.Department;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.Generated;
@@ -38,8 +39,9 @@ public class UserProfile {
     @Column(name = "student_number", length = 50, unique = true)
     private String studentNumber;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "department", length = 100)
-    private String department;
+    private Department department;
 
     @Column(name = "avatar_path", length = 500)
     private String avatarPath;
@@ -66,7 +68,7 @@ public class UserProfile {
     public String getSuffix() { return suffix; }
     public String getPhone() { return phone; }
     public String getStudentNumber() { return studentNumber; }
-    public String getDepartment() { return department; }
+    public Department getDepartment() { return department; }
     public String getAvatarPath() { return avatarPath; }
     public Boolean getAvailable() { return available; }
     public LocalDateTime getLastAssignedAt() { return lastAssignedAt; }
@@ -79,7 +81,7 @@ public class UserProfile {
     public void setSuffix(String suffix) { this.suffix = suffix; }
     public void setPhone(String phone) { this.phone = phone; }
     public void setStudentNumber(String studentNumber) { this.studentNumber = studentNumber; }
-    public void setDepartment(String department) { this.department = department; }
+    public void setDepartment(Department department) { this.department = department; }
     public void setAvatarPath(String avatarPath) { this.avatarPath = avatarPath; }
     public void setAvailable(Boolean available) { this.available = available; }
     public void setLastAssignedAt(LocalDateTime lastAssignedAt) { this.lastAssignedAt = lastAssignedAt; }

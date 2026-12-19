@@ -460,9 +460,9 @@ public class IncidentService {
 
     private String departmentOf(User user) {
         UserProfile profile = user.getProfile();
-        if (profile == null || profile.getDepartment() == null || profile.getDepartment().isBlank())
+        if (profile == null || profile.getDepartment() == null)
             return NOT_AVAILABLE;
-        return profile.getDepartment();
+        return profile.getDepartment().getDisplayName();
     }
 
     private String contactOf(User user) {
