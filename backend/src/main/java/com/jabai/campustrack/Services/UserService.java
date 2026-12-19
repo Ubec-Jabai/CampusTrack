@@ -12,6 +12,7 @@ import com.jabai.campustrack.DTOs.Responses.RegisterUserResponseDto;
 import com.jabai.campustrack.DTOs.Responses.UserProfileResponseDto;
 
 import com.jabai.campustrack.Exceptions.CustomExceptions.DuplicatedRowException;
+import com.jabai.campustrack.Exceptions.CustomExceptions.ImmutableStudentNumberException;
 import com.jabai.campustrack.Exceptions.CustomExceptions.RowNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -105,8 +106,27 @@ public class UserService {
     @Transactional
     public UserProfileResponseDto updateUserProfile(Long id, UpdateUserProfileRequestDto dto) {
         User foundUser = userRepository
-                .findById(id)
+                .findByIdForUpdate(id)
                 .orElseThrow(() -> new RowNotFoundException("Unable to find the user."));
+
+        UserProfile profile = foundUser.getProfile();
+
+        String currentStudentNumber = profile.getStudentNumber();
+        String requestedStudentNumber = dto.getStudentNumber() == null
+                ? null
+                : dto.getStudentNumber().trim();
+        if (requestedStudentNumber != null) {
+            boolean studentNumberAlreadySet = currentStudentNumber != null && !currentStudentNumber.isBlank();
+
+            if (studentNumberAlreadySet) {
+                if (!currentStudentNumber.trim().equals(requestedStudentNumber))
+                    throw new ImmutableStudentNumberException("Student number cannot be changed once it has been set.");
+            } else if (!requestedStudentNumber.isBlank()) {
+                if (userRepository.existsByProfile_StudentNumber(requestedStudentNumber))
+                    throw new DuplicatedRowException("This student number already exists.");
+                profile.setStudentNumber(requestedStudentNumber);
+            }
+        }
 
         String email = dto.getEmail();
         if (email != null) {
@@ -119,13 +139,11 @@ public class UserService {
             foundUser.setEmail(email);
         }
 
-        UserProfile profile = foundUser.getProfile();
         if (dto.getFirstName() != null) profile.setFirstName(dto.getFirstName());
         if (dto.getMiddleName() != null) profile.setMiddleName(dto.getMiddleName());
         if (dto.getLastName() != null) profile.setLastName(dto.getLastName());
         if (dto.getSuffix() != null) profile.setSuffix(dto.getSuffix());
         if (dto.getPhone() != null) profile.setPhone(dto.getPhone());
-        if (dto.getStudentNumber() != null) profile.setStudentNumber(dto.getStudentNumber());
         if (dto.getDepartment() != null) profile.setDepartment(dto.getDepartment());
         if (dto.getAvatarPath() != null) profile.setAvatarPath(dto.getAvatarPath());
 

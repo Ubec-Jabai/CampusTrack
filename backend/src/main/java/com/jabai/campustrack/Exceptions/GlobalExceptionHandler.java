@@ -83,6 +83,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(409).body(error);
     }
 
+    @ExceptionHandler(ImmutableStudentNumberException.class)
+    public ResponseEntity<Map<String,String>> immutableStudentNumber(ImmutableStudentNumberException ex) {
+        Map<String,String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return ResponseEntity.status(409).body(error);
+    }
+
     @ExceptionHandler(PdfParserException.class)
     public ResponseEntity<Map<String,String>> pdfParser(PdfParserException ex) {
         Map<String,String> error = new HashMap<>();

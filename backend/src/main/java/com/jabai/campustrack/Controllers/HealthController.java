@@ -13,4 +13,8 @@ public class HealthController {
   public ResponseEntity<HealthResponseDto> health() {
     return ResponseEntity.ok(new HealthResponseDto("Ok!"));
   }
+
+  public ResponseEntity<Void> healthHead() {
+    return ResponseEntity.ok().body(null);
+  }
 }
