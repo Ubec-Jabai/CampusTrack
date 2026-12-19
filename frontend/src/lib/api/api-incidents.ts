@@ -102,7 +102,7 @@ export async function searchIncidents(
 }
 
 export async function createIncident(
-  data: CreateIncidentRequestDto & { assetId: number },
+  data: CreateIncidentRequestDto,
   image: File
 ): Promise<IncidentResponseDto> {
   const formData = new FormData();
@@ -145,6 +145,6 @@ export default incidentsApi;
 // const incidents = await incidentsApi.getIncidents({ page: 1 });
 // const incident = await incidentsApi.getIncident(1);
 // const found = await incidentsApi.searchIncidents({ roomId: 1, status: IncidentStatus.REPORTED, safetyHazard: true });
-// const created = await incidentsApi.createIncident({ roomId: 1, reportedById: 1, category: IncidentCategory.EQUIPMENT_FAILURE, priority: IncidentPriority.HIGH, status: IncidentStatus.REPORTED, incidentNumber: "INC-001", description: "Projector not turning on", safetyHazard: false, operationalImpact: true, affectedArea: 40 }, imageFile);
+// const created = await incidentsApi.createIncident({ roomId: 1, assetId: 1, category: IncidentCategory.EQUIPMENT_FAILURE, description: "Projector not turning on", safetyHazard: false, operationalImpact: true, affectedArea: 40 }, imageFile);
 // const updated = await incidentsApi.updateIncident(1, { status: IncidentStatus.IN_PROGRESS, assignedToId: 2 });
 // await incidentsApi.deleteIncident(1);

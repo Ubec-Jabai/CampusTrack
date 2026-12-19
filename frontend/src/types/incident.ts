@@ -71,18 +71,13 @@ export interface IncidentPhotoResponseDto {
 
 export interface CreateIncidentRequestDto {
   roomId: number;
-  reportedById: number;
+  assetId: number;
   category: IncidentCategory;
-  status: IncidentStatus;
-  incidentNumber: string;
-  description: string;
+  description?: string;
   safetyHazard: boolean;
   operationalImpact: boolean;
-  affectedArea: number;
-  assetId?: number;
-  assignedToId?: number;
-  resolvedAt?: string;
-  unresolvedReason?: string;
+  affectedArea?: number;
+  reportedById?: number;
 }
 
 export interface UpdateIncidentRequestDto {

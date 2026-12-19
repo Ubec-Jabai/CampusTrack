@@ -7,6 +7,7 @@ import {
   INCIDENT_STATUS_OPTIONS,
   isIncidentOptionValue,
 } from "@/components/admin/admin-incident-options";
+import { IncidentFormDialog } from "@/components/admin/admin-incident-form-dialog";
 import { RoomSelect } from "@/components/admin/admin-room-select";
 import { useAuth } from "@/components/hooks";
 import {
@@ -215,6 +216,10 @@ export function StudentIncidentsPageClient() {
     refresh(page + 1, appliedFilters);
   }
 
+  function handleReload() {
+    refresh(page, appliedFilters);
+  }
+
   const totalPages = pageMeta ? Math.max(pageMeta.totalPages, 1) : 1;
 
   if (isAuthLoading) {
@@ -252,169 +257,180 @@ export function StudentIncidentsPageClient() {
         </Alert>
       )}
 
-      <form onSubmit={handleSearch} noValidate className="flex flex-col gap-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <Field>
-            <FieldLabel htmlFor="student-incident-filter-number">
-              Incident number
-            </FieldLabel>
-            <Input
-              id="student-incident-filter-number"
-              name="incidentNumber"
-              value={filters.incidentNumber}
-              maxLength={50}
-              onChange={(event) =>
-                setFilters({
-                  ...filters,
-                  incidentNumber: event.target.value,
-                })
-              }
-            />
-          </Field>
-          <Field>
-            <FieldLabel>Room</FieldLabel>
-            <RoomSelect
-              rooms={rooms}
-              selectedRoomId={filters.roomId}
-              onChange={(roomId) => setFilters({ ...filters, roomId })}
-              placeholder="Any room"
-              ariaLabel="Room"
-              allowClear
-            />
-          </Field>
-          <Field>
-            <FieldLabel>Category</FieldLabel>
-            <Select
-              className="w-full"
-              aria-label="Category"
-              selectedKey={filters.category ?? 0}
-              onSelectionChange={(key) => {
-                if (key === 0) {
-                  setFilters({ ...filters, category: null });
-                } else if (
-                  typeof key === "string" &&
-                  isIncidentOptionValue(INCIDENT_CATEGORY_OPTIONS, key)
-                ) {
-                  setFilters({ ...filters, category: key });
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <form onSubmit={handleSearch} noValidate className="flex flex-1 flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <Field>
+              <FieldLabel htmlFor="student-incident-filter-number">
+                Incident number
+              </FieldLabel>
+              <Input
+                id="student-incident-filter-number"
+                name="incidentNumber"
+                value={filters.incidentNumber}
+                maxLength={50}
+                onChange={(event) =>
+                  setFilters({
+                    ...filters,
+                    incidentNumber: event.target.value,
+                  })
                 }
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem id={0}>Any category</SelectItem>
-                {INCIDENT_CATEGORY_OPTIONS.map((option) => (
-                  <SelectItem key={option.id} id={option.id}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel>Priority</FieldLabel>
-            <Select
-              className="w-full"
-              aria-label="Priority"
-              selectedKey={filters.priority ?? 0}
-              onSelectionChange={(key) => {
-                if (key === 0) {
-                  setFilters({ ...filters, priority: null });
-                } else if (
-                  typeof key === "string" &&
-                  isIncidentOptionValue(INCIDENT_PRIORITY_OPTIONS, key)
-                ) {
-                  setFilters({ ...filters, priority: key });
+              />
+            </Field>
+            <Field>
+              <FieldLabel>Room</FieldLabel>
+              <RoomSelect
+                rooms={rooms}
+                selectedRoomId={filters.roomId}
+                onChange={(roomId) => setFilters({ ...filters, roomId })}
+                placeholder="Any room"
+                ariaLabel="Room"
+                allowClear
+              />
+            </Field>
+            <Field>
+              <FieldLabel>Category</FieldLabel>
+              <Select
+                className="w-full"
+                aria-label="Category"
+                selectedKey={filters.category ?? 0}
+                onSelectionChange={(key) => {
+                  if (key === 0) {
+                    setFilters({ ...filters, category: null });
+                  } else if (
+                    typeof key === "string" &&
+                    isIncidentOptionValue(INCIDENT_CATEGORY_OPTIONS, key)
+                  ) {
+                    setFilters({ ...filters, category: key });
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem id={0}>Any category</SelectItem>
+                  {INCIDENT_CATEGORY_OPTIONS.map((option) => (
+                    <SelectItem key={option.id} id={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel>Priority</FieldLabel>
+              <Select
+                className="w-full"
+                aria-label="Priority"
+                selectedKey={filters.priority ?? 0}
+                onSelectionChange={(key) => {
+                  if (key === 0) {
+                    setFilters({ ...filters, priority: null });
+                  } else if (
+                    typeof key === "string" &&
+                    isIncidentOptionValue(INCIDENT_PRIORITY_OPTIONS, key)
+                  ) {
+                    setFilters({ ...filters, priority: key });
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem id={0}>Any priority</SelectItem>
+                  {INCIDENT_PRIORITY_OPTIONS.map((option) => (
+                    <SelectItem key={option.id} id={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel>Status</FieldLabel>
+              <Select
+                className="w-full"
+                aria-label="Status"
+                selectedKey={filters.status ?? 0}
+                onSelectionChange={(key) => {
+                  if (key === 0) {
+                    setFilters({ ...filters, status: null });
+                  } else if (
+                    typeof key === "string" &&
+                    isIncidentOptionValue(INCIDENT_STATUS_OPTIONS, key)
+                  ) {
+                    setFilters({ ...filters, status: key });
+                  }
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem id={0}>Any status</SelectItem>
+                  {INCIDENT_STATUS_OPTIONS.map((option) => (
+                    <SelectItem key={option.id} id={option.id}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="student-incident-filter-from">
+                Created from
+              </FieldLabel>
+              <Input
+                id="student-incident-filter-from"
+                name="from"
+                type="date"
+                value={filters.from}
+                onChange={(event) =>
+                  setFilters({ ...filters, from: event.target.value })
                 }
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem id={0}>Any priority</SelectItem>
-                {INCIDENT_PRIORITY_OPTIONS.map((option) => (
-                  <SelectItem key={option.id} id={option.id}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel>Status</FieldLabel>
-            <Select
-              className="w-full"
-              aria-label="Status"
-              selectedKey={filters.status ?? 0}
-              onSelectionChange={(key) => {
-                if (key === 0) {
-                  setFilters({ ...filters, status: null });
-                } else if (
-                  typeof key === "string" &&
-                  isIncidentOptionValue(INCIDENT_STATUS_OPTIONS, key)
-                ) {
-                  setFilters({ ...filters, status: key });
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="student-incident-filter-to">
+                Created to
+              </FieldLabel>
+              <Input
+                id="student-incident-filter-to"
+                name="to"
+                type="date"
+                value={filters.to}
+                onChange={(event) =>
+                  setFilters({ ...filters, to: event.target.value })
                 }
-              }}
+              />
+            </Field>
+          </div>
+          <div className="flex gap-2">
+            <Button type="submit" isDisabled={isLoading}>
+              Search
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onPress={handleClear}
+              isDisabled={isLoading}
             >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem id={0}>Any status</SelectItem>
-                {INCIDENT_STATUS_OPTIONS.map((option) => (
-                  <SelectItem key={option.id} id={option.id}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="student-incident-filter-from">
-              Created from
-            </FieldLabel>
-            <Input
-              id="student-incident-filter-from"
-              name="from"
-              type="date"
-              value={filters.from}
-              onChange={(event) =>
-                setFilters({ ...filters, from: event.target.value })
-              }
-            />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="student-incident-filter-to">
-              Created to
-            </FieldLabel>
-            <Input
-              id="student-incident-filter-to"
-              name="to"
-              type="date"
-              value={filters.to}
-              onChange={(event) =>
-                setFilters({ ...filters, to: event.target.value })
-              }
-            />
-          </Field>
-        </div>
-        <div className="flex gap-2">
-          <Button type="submit" isDisabled={isLoading}>
-            Search
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onPress={handleClear}
-            isDisabled={isLoading}
-          >
-            Clear
-          </Button>
-        </div>
-      </form>
+              Clear
+            </Button>
+          </div>
+        </form>
+        <IncidentFormDialog
+          rooms={rooms}
+          users={[]}
+          fixedReporterId={studentId}
+          onSaved={handleReload}
+          trigger={
+            <Button isDisabled={rooms.length === 0}>Report incident</Button>
+          }
+        />
+      </div>
 
       <Card>
         <CardContent>

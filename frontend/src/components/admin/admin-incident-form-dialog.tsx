@@ -49,6 +49,7 @@ import type { AssetResponseDto } from "@/types/asset";
 import {
   IncidentCategory,
   IncidentStatus,
+  type CreateIncidentRequestDto,
   type IncidentResponseDto,
   type UpdateIncidentRequestDto,
 } from "@/types/incident";
@@ -62,6 +63,7 @@ interface IncidentFormDialogProps {
   incident?: IncidentResponseDto;
   defaultRoomId?: number | null;
   defaultAssetId?: number | null;
+  fixedReporterId?: number;
   onSaved: () => void;
 }
 
@@ -94,6 +96,7 @@ export function IncidentFormDialog({
   incident,
   defaultRoomId,
   defaultAssetId,
+  fixedReporterId,
   onSaved,
 }: IncidentFormDialogProps) {
   const incidentNumberId = useId();
@@ -114,7 +117,7 @@ export function IncidentFormDialog({
   const [roomAssets, setRoomAssets] = useState<AssetResponseDto[]>([]);
   const [isLoadingAssets, setIsLoadingAssets] = useState(false);
   const [reportedById, setReportedById] = useState<number | null>(
-    incident?.reportedBy?.id ?? incident?.reportedById ?? null
+    incident?.reportedBy?.id ?? incident?.reportedById ?? fixedReporterId ?? null
   );
   const [category, setCategory] = useState<IncidentCategory | null>(
     incident?.category ?? null
@@ -161,7 +164,7 @@ export function IncidentFormDialog({
       setRoomId(initialRoomId);
       setAssetId(initialAssetId);
       setReportedById(
-        incident?.reportedBy?.id ?? incident?.reportedById ?? null
+        incident?.reportedBy?.id ?? incident?.reportedById ?? fixedReporterId ?? null
       );
       setCategory(incident?.category ?? null);
       setStatus(incident?.status ?? null);
@@ -350,7 +353,7 @@ export function IncidentFormDialog({
       return;
     }
 
-    if (!status) {
+    if (isEditing && !status) {
       setError("Status is required.");
       return;
     }
@@ -365,13 +368,13 @@ export function IncidentFormDialog({
     }
 
     const trimmedIncidentNumber = incidentNumber.trim();
-    if (!trimmedIncidentNumber) {
+    if (isEditing && !trimmedIncidentNumber) {
       setError("Incident number is required.");
       return;
     }
 
     const trimmedDescription = description.trim();
-    if (!trimmedDescription) {
+    if (isEditing && !trimmedDescription) {
       setError("Description is required.");
       return;
     }
@@ -396,11 +399,6 @@ export function IncidentFormDialog({
       return;
     }
 
-    if (!isEditing && trimmedAffectedArea === "") {
-      setError("Affected area is required.");
-      return;
-    }
-
     setIsSubmitting(true);
     setError(null);
 
@@ -411,11 +409,13 @@ export function IncidentFormDialog({
           assetId,
           reportedById,
           category,
-          status,
           description: trimmedDescription,
           safetyHazard,
           operationalImpact,
         };
+        if (status) {
+          payload.status = status;
+        }
         if (trimmedAffectedArea !== "") {
           payload.affectedArea = parsedAffectedArea;
         }
@@ -434,25 +434,20 @@ export function IncidentFormDialog({
           return;
         }
 
-        await createIncident(
-          {
-            roomId,
-            assetId,
-            reportedById,
-            category,
-            status,
-            incidentNumber: trimmedIncidentNumber,
-            description: trimmedDescription,
-            safetyHazard,
-            operationalImpact,
-            affectedArea: parsedAffectedArea,
-            unresolvedReason:
-              status === IncidentStatus.UNRESOLVED
-                ? trimmedUnresolvedReason
-                : undefined,
-          },
-          photo
-        );
+        const payload: CreateIncidentRequestDto = {
+          roomId,
+          assetId,
+          reportedById,
+          category,
+          description: trimmedDescription || undefined,
+          safetyHazard,
+          operationalImpact,
+        };
+        if (trimmedAffectedArea !== "") {
+          payload.affectedArea = parsedAffectedArea;
+        }
+
+        await createIncident(payload, photo);
         toast.success("Incident created.");
       }
 
@@ -511,16 +506,18 @@ export function IncidentFormDialog({
                 isLoading={isLoadingAssets}
               />
             </Field>
-            <Field>
-              <FieldLabel>Reported by</FieldLabel>
-              <UserSelect
-                users={users}
-                selectedUserId={reportedById}
-                onChange={setReportedById}
-                placeholder="Select a reporter"
-                ariaLabel="Reporter"
-              />
-            </Field>
+            {fixedReporterId === undefined && (
+              <Field>
+                <FieldLabel>Reported by</FieldLabel>
+                <UserSelect
+                  users={users}
+                  selectedUserId={reportedById}
+                  onChange={setReportedById}
+                  placeholder="Select a reporter"
+                  ariaLabel="Reporter"
+                />
+              </Field>
+            )}
             <Field>
               <FieldLabel>Category</FieldLabel>
               <Select
@@ -548,69 +545,76 @@ export function IncidentFormDialog({
                 </SelectContent>
               </Select>
             </Field>
-            <Field>
-              <FieldLabel>Status</FieldLabel>
-              <Select
-                className="w-full"
-                placeholder="Select a status"
-                selectedKey={status}
-                onSelectionChange={(key) => {
-                  if (
-                    typeof key === "string" &&
-                    isIncidentOptionValue(INCIDENT_STATUS_OPTIONS, key)
-                  ) {
-                    setStatus(key);
-                  }
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {INCIDENT_STATUS_OPTIONS.map((option) => (
-                    <SelectItem key={option.id} id={option.id}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-            {status === IncidentStatus.UNRESOLVED && (
-              <Field>
-                <FieldLabel htmlFor={unresolvedReasonId}>
-                  Unresolved reason
-                </FieldLabel>
-                <Textarea
-                  id={unresolvedReasonId}
-                  name="unresolvedReason"
-                  value={unresolvedReason}
-                  onChange={(event) =>
-                    setUnresolvedReason(event.target.value)
-                  }
-                  maxLength={500}
-                  required
-                />
-              </Field>
+            {isEditing && (
+              <>
+                <Field>
+                  <FieldLabel>Status</FieldLabel>
+                  <Select
+                    className="w-full"
+                    placeholder="Select a status"
+                    selectedKey={status}
+                    onSelectionChange={(key) => {
+                      if (
+                        typeof key === "string" &&
+                        isIncidentOptionValue(INCIDENT_STATUS_OPTIONS, key)
+                      ) {
+                        setStatus(key);
+                      }
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {INCIDENT_STATUS_OPTIONS.map((option) => (
+                        <SelectItem key={option.id} id={option.id}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                {status === IncidentStatus.UNRESOLVED && (
+                  <Field>
+                    <FieldLabel htmlFor={unresolvedReasonId}>
+                      Unresolved reason
+                    </FieldLabel>
+                    <Textarea
+                      id={unresolvedReasonId}
+                      name="unresolvedReason"
+                      value={unresolvedReason}
+                      onChange={(event) =>
+                        setUnresolvedReason(event.target.value)
+                      }
+                      maxLength={500}
+                      required
+                    />
+                  </Field>
+                )}
+                <Field>
+                  <FieldLabel htmlFor={incidentNumberId}>
+                    Incident number
+                  </FieldLabel>
+                  <Input
+                    id={incidentNumberId}
+                    name="incidentNumber"
+                    value={incidentNumber}
+                    maxLength={50}
+                    onChange={(event) => setIncidentNumber(event.target.value)}
+                    required
+                  />
+                </Field>
+              </>
             )}
-            <Field>
-              <FieldLabel htmlFor={incidentNumberId}>Incident number</FieldLabel>
-              <Input
-                id={incidentNumberId}
-                name="incidentNumber"
-                value={incidentNumber}
-                maxLength={50}
-                onChange={(event) => setIncidentNumber(event.target.value)}
-                required
-              />
-            </Field>
             <Field>
               <FieldLabel htmlFor={descriptionId}>Description</FieldLabel>
               <Textarea
                 id={descriptionId}
                 name="description"
+                placeholder={isEditing ? undefined : "No description provided"}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                required
+                required={isEditing}
               />
             </Field>
             <Field>
@@ -681,9 +685,9 @@ export function IncidentFormDialog({
                 type="number"
                 min={1}
                 step={1}
+                placeholder={isEditing ? undefined : "1"}
                 value={affectedArea}
                 onChange={(event) => setAffectedArea(event.target.value)}
-                required={!isEditing}
               />
             </Field>
             {!isEditing && (
