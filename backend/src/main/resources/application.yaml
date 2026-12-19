@@ -15,6 +15,9 @@ spring:
     name: campustrack
     security:
       dev-open: true
+      rate-limit:
+        login-requests-per-minute: 10
+        register-requests-per-minute: 5
     cors:
       allowed-origins: http://localhost:3000
     microservices:

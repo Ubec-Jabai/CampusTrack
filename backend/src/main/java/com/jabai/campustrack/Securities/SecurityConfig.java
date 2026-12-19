@@ -1,6 +1,7 @@
 package com.jabai.campustrack.Securities;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -44,16 +45,19 @@ public class SecurityConfig {
 
     private final String[] allowedOrigins;
     private final JwtFilter jwtFilter;
+    private final RateLimitFilter rateLimitFilter;
     private final boolean devOpen;
 
     public SecurityConfig(
             @Value("${spring.application.security.dev-open}") boolean devOpen,
             @Value("${spring.application.cors.allowed-origins}") String[] allowedOrigins,
-            JwtFilter jwtFilter
+            JwtFilter jwtFilter,
+            RateLimitFilter rateLimitFilter
     ) {
         this.devOpen = devOpen;
         this.allowedOrigins = allowedOrigins;
         this.jwtFilter = jwtFilter;
+        this.rateLimitFilter = rateLimitFilter;
     }
 
     @Bean
@@ -75,13 +79,22 @@ public class SecurityConfig {
     }
 
     @Bean
+    public FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration(RateLimitFilter rateLimitFilter) {
+        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(rateLimitFilter);
+        // The limiter runs inside the security chain; keep Boot from also invoking it from the servlet container.
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http.csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .authorizeHttpRequests(this::authorizedHttpRequests)
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(rateLimitFilter, JwtFilter.class);
 
         return http.build();
     }
