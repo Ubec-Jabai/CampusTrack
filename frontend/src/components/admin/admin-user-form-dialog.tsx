@@ -138,12 +138,16 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
   const isEditing = user !== undefined;
   const editingUserId = user?.id;
   const showsStudentDetails = userRole === UserRole.STUDENT;
+  const suffixOptions =
+    suffix !== "" && !SUFFIX_OPTIONS.includes(suffix)
+      ? [...SUFFIX_OPTIONS, suffix]
+      : SUFFIX_OPTIONS;
   const editDescription =
     userRole === UserRole.ADMIN
-      ? "Update this user's role or password."
+      ? "Update this user's name, contact details, role, or password."
       : userRole === UserRole.WORKER
-        ? "Update this user's role, availability, specialty, or password."
-        : "Update this user's role, availability, or password.";
+        ? "Update this user's name, contact details, role, availability, specialty, or password."
+        : "Update this user's name, contact details, role, availability, or password.";
   const submitLabel = isSubmitting
     ? "Saving..."
     : isEditing
@@ -307,6 +311,18 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       return;
     }
 
+    const trimmedFirstName = firstName.trim();
+    if (!trimmedFirstName) {
+      setError("First name is required.");
+      return;
+    }
+
+    const trimmedLastName = lastName.trim();
+    if (!trimmedLastName) {
+      setError("Last name is required.");
+      return;
+    }
+
     if (password !== "" && password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
@@ -326,7 +342,14 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
     setIsSubmitting(true);
     setError(null);
 
-    const payload: UpdateUserRequestDto = { userRole };
+    const payload: UpdateUserRequestDto = {
+      userRole,
+      firstName: trimmedFirstName,
+      middleName: middleName.trim(),
+      lastName: trimmedLastName,
+      suffix: suffix.trim(),
+      phone: phone.trim(),
+    };
     if (password !== "") {
       payload.password = password;
     }
@@ -389,128 +412,130 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
         </DialogHeader>
         <form onSubmit={handleSubmit} noValidate>
           <FieldGroup className="gap-5">
-            {!isEditing && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor={firstNameId}>First name</FieldLabel>
-                  <Input
-                    id={firstNameId}
-                    name="firstName"
-                    value={firstName}
-                    maxLength={100}
-                    onChange={(event) => setFirstName(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={middleNameId}>Middle name</FieldLabel>
-                  <Input
-                    id={middleNameId}
-                    name="middleName"
-                    value={middleName}
-                    maxLength={100}
-                    onChange={(event) => setMiddleName(event.target.value)}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={lastNameId}>Last name</FieldLabel>
-                  <Input
-                    id={lastNameId}
-                    name="lastName"
-                    value={lastName}
-                    maxLength={100}
-                    onChange={(event) => setLastName(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel>Suffix</FieldLabel>
-                  <Select
-                    className="w-full"
-                    selectedKey={suffix || null}
-                    onSelectionChange={(key) => {
-                      if (key === "none") {
-                        setSuffix("");
-                      } else if (typeof key === "string") {
-                        setSuffix(key);
-                      }
-                    }}
-                    placeholder="Select suffix"
-                    aria-label="Suffix"
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem id="none">None</SelectItem>
-                      {SUFFIX_OPTIONS.map((option) => (
-                        <SelectItem key={option} id={option}>
-                          {option}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field
-                  className={showsStudentDetails ? undefined : "sm:col-span-2"}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor={firstNameId}>First name</FieldLabel>
+                <Input
+                  id={firstNameId}
+                  name="firstName"
+                  value={firstName}
+                  maxLength={100}
+                  onChange={(event) => setFirstName(event.target.value)}
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={middleNameId}>Middle name</FieldLabel>
+                <Input
+                  id={middleNameId}
+                  name="middleName"
+                  value={middleName}
+                  maxLength={100}
+                  onChange={(event) => setMiddleName(event.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={lastNameId}>Last name</FieldLabel>
+                <Input
+                  id={lastNameId}
+                  name="lastName"
+                  value={lastName}
+                  maxLength={100}
+                  onChange={(event) => setLastName(event.target.value)}
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel>Suffix</FieldLabel>
+                <Select
+                  className="w-full"
+                  selectedKey={suffix || null}
+                  onSelectionChange={(key) => {
+                    if (key === "none") {
+                      setSuffix("");
+                    } else if (typeof key === "string") {
+                      setSuffix(key);
+                    }
+                  }}
+                  placeholder="Select suffix"
+                  aria-label="Suffix"
                 >
-                  <FieldLabel htmlFor={phoneId}>Phone</FieldLabel>
-                  <Input
-                    id={phoneId}
-                    name="phone"
-                    value={phone}
-                    maxLength={20}
-                    onChange={(event) => setPhone(event.target.value)}
-                  />
-                </Field>
-                {showsStudentDetails && (
-                  <>
-                    <Field>
-                      <FieldLabel htmlFor={studentNumberId}>
-                        Student number
-                      </FieldLabel>
-                      <Input
-                        id={studentNumberId}
-                        name="studentNumber"
-                        value={studentNumber}
-                        maxLength={50}
-                        onChange={(event) =>
-                          setStudentNumber(event.target.value)
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem id="none">None</SelectItem>
+                    {suffixOptions.map((option) => (
+                      <SelectItem key={option} id={option}>
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field
+                className={
+                  isEditing || !showsStudentDetails ? "sm:col-span-2" : undefined
+                }
+              >
+                <FieldLabel htmlFor={phoneId}>Phone</FieldLabel>
+                <Input
+                  id={phoneId}
+                  name="phone"
+                  value={phone}
+                  maxLength={20}
+                  onChange={(event) => setPhone(event.target.value)}
+                />
+              </Field>
+              {!isEditing && showsStudentDetails && (
+                <>
+                  <Field>
+                    <FieldLabel htmlFor={studentNumberId}>
+                      Student number
+                    </FieldLabel>
+                    <Input
+                      id={studentNumberId}
+                      name="studentNumber"
+                      value={studentNumber}
+                      maxLength={50}
+                      onChange={(event) =>
+                        setStudentNumber(event.target.value)
+                      }
+                    />
+                  </Field>
+                  <Field className="sm:col-span-2">
+                    <FieldLabel>Department</FieldLabel>
+                    <Select
+                      className="w-full"
+                      selectedKey={department ?? 0}
+                      onSelectionChange={(key) => {
+                        if (key === 0) {
+                          setDepartment(null);
+                        } else if (
+                          typeof key === "string" &&
+                          isDepartment(key)
+                        ) {
+                          setDepartment(key);
                         }
-                      />
-                    </Field>
-                    <Field className="sm:col-span-2">
-                      <FieldLabel>Department</FieldLabel>
-                      <Select
-                        className="w-full"
-                        selectedKey={department ?? 0}
-                        onSelectionChange={(key) => {
-                          if (key === 0) {
-                            setDepartment(null);
-                          } else if (
-                            typeof key === "string" &&
-                            isDepartment(key)
-                          ) {
-                            setDepartment(key);
-                          }
-                        }}
-                        aria-label="Department"
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem id={0}>Not set</SelectItem>
-                          {DEPARTMENT_OPTIONS.map((option) => (
-                            <SelectItem key={option.id} id={option.id}>
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
-                  </>
-                )}
+                      }}
+                      aria-label="Department"
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem id={0}>Not set</SelectItem>
+                        {DEPARTMENT_OPTIONS.map((option) => (
+                          <SelectItem key={option.id} id={option.id}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                </>
+              )}
+              {!isEditing && (
                 <Field className="sm:col-span-2">
                   <FieldLabel htmlFor={emailId}>Email</FieldLabel>
                   <Input
@@ -523,8 +548,8 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                     required
                   />
                 </Field>
-              </div>
-            )}
+              )}
+            </div>
             <Field>
               <FieldLabel>Role</FieldLabel>
               <Select

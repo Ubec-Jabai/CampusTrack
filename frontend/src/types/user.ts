@@ -16,6 +16,11 @@ export interface CreateUserRequestDto {
 
 export interface UpdateUserRequestDto {
   userRole?: UserRole;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  suffix?: string;
+  phone?: string;
   password?: string;
   available?: boolean;
   lastAssignedAt?: string;
