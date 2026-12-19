@@ -1,23 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AdminChangePasswordDialog } from "@/components/admin/admin-change-password-dialog";
+import { AdminEditProfileDialog } from "@/components/admin/admin-edit-profile-dialog";
 import { useAdminProfile } from "@/components/admin/admin-profile-context";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { getAdminStatistics } from "@/lib/api/api-statistics";
-import { formatDepartment } from "@/lib/department";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 import type { StatisticsResponseDto } from "@/types/statistics";
 
 export function AdminDashboardPageClient() {
-  const user = useAdminProfile();
+  const { user, checkAuth } = useAdminProfile();
   const profile = user?.profile ?? null;
   const [statistics, setStatistics] = useState<StatisticsResponseDto | null>(
     null
@@ -94,6 +96,19 @@ export function AdminDashboardPageClient() {
         <CardHeader>
           <CardTitle>Admin profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
+          {user && (
+            <CardAction>
+              <div className="flex flex-wrap justify-end gap-2">
+                <AdminEditProfileDialog
+                  user={user}
+                  onSaved={() => {
+                    void checkAuth();
+                  }}
+                />
+                <AdminChangePasswordDialog />
+              </div>
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -112,10 +127,6 @@ export function AdminDashboardPageClient() {
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Phone</dt>
               <dd>{profile?.phone || "—"}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-muted-foreground">Department</dt>
-              <dd>{formatDepartment(profile?.department)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Created</dt>

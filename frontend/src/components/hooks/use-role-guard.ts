@@ -10,11 +10,12 @@ import type { UserProfileResponseDto } from "@/types/profile";
 export interface UseRoleGuardReturn {
   isAllowed: boolean;
   user: UserProfileResponseDto | null;
+  checkAuth: () => Promise<UserProfileResponseDto | null>;
 }
 
 export function useRoleGuard(role: UserRole): UseRoleGuardReturn {
   const router = useRouter();
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, checkAuth } = useAuth();
 
   useEffect(() => {
     if (isLoading) {
@@ -32,7 +33,8 @@ export function useRoleGuard(role: UserRole): UseRoleGuardReturn {
   }, [isLoading, user, role, router]);
 
   return {
-    isAllowed: !isLoading && user?.userRole === role,
+    isAllowed: user?.userRole === role,
     user,
+    checkAuth,
   };
 }

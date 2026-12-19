@@ -15,7 +15,7 @@ import { UserRole } from "@/types/auth";
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   const router = useRouter();
-  const { isAllowed, user } = useRoleGuard(UserRole.ADMIN);
+  const { isAllowed, user, checkAuth } = useRoleGuard(UserRole.ADMIN);
 
   if (!isAllowed) {
     return (
@@ -27,7 +27,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 
   return (
     <RouterProvider navigate={(href) => router.push(href)}>
-      <AdminProfileProvider user={user}>
+      <AdminProfileProvider user={user} checkAuth={checkAuth}>
         <SidebarProvider>
           <AdminSidebar />
           <SidebarInset>
