@@ -1,41 +1,25 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+"use client";
 
-export default function SamplePage() {
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/hooks/use-auth";
+import { roleHome } from "@/lib/auth/role-home";
+
+export default function HomePage() {
+  const router = useRouter();
+  const { user, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    router.replace(user ? roleHome[user.userRole] : "/login");
+  }, [isLoading, user, router]);
+
   return (
-    <main className="py-12 space-y-16">
-
-      <section className="max-w-7xl mx-auto px-4">
-        <Card className="max-w-xl mx-auto text-center">
-          <CardHeader>
-            <CardTitle>This Website Is Under Development</CardTitle>
-            <CardDescription>
-              Something new is on the way. Check back soon.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>We are building and polishing everything. Thanks for your patience.</p>
-          </CardContent>
-          <CardFooter>
-            <p>
-              For more details, you can contact the lead developer at{" "}
-              <a
-                href="mailto:charleshenrytinoy8@gmail.com"
-                className="underline underline-offset-4"
-              >
-                charleshenrytinoy8@gmail.com
-              </a>
-            </p>
-          </CardFooter>
-        </Card>
-      </section>
-
+    <main className="flex min-h-full flex-1 items-center justify-center px-4 py-12">
+      <p className="text-muted-foreground">Redirecting…</p>
     </main>
   );
 }
