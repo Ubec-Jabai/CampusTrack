@@ -2,7 +2,7 @@
 
 import { EyeIcon } from "lucide-react";
 import { AssetViewDialog } from "@/components/admin/admin-asset-view-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -57,7 +57,15 @@ export function StudentAssetsTable({
       >
         {(asset) => (
           <TableRow id={asset.id} className={statusRowClassName[asset.status]}>
-            <TableCell>{asset.name}</TableCell>
+            <TableCell>
+              <LinkButton
+                href={`/student/incidents?assetId=${asset.id}`}
+                variant="link"
+                className="h-auto justify-start p-0"
+              >
+                {asset.name}
+              </LinkButton>
+            </TableCell>
             <TableCell>
               {asset.room
                 ? asset.room.roomNumber

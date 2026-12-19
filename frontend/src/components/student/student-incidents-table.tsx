@@ -3,7 +3,7 @@
 import { ImageIcon } from "lucide-react";
 import { IncidentPhotoDialog } from "@/components/admin/admin-incident-photo-dialog";
 import { getUserDisplayName } from "@/components/admin/admin-user-select";
-import { Button, LinkButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -67,17 +67,7 @@ export function StudentIncidentsTable({
           <TableRow id={incident.id} className={statusRowClassName[incident.status]}>
             <TableCell>{incident.incidentNumber}</TableCell>
             <TableCell>
-              {incident.room ? (
-                <LinkButton
-                  href={`/student/assets?roomId=${incident.room.id}`}
-                  variant="link"
-                  className="h-auto justify-start p-0"
-                >
-                  {incident.room.roomNumber}
-                </LinkButton>
-              ) : (
-                "—"
-              )}
+              {incident.room ? incident.room.roomNumber : "—"}
             </TableCell>
             <TableCell>{incident.asset ? incident.asset.name : "—"}</TableCell>
             <TableCell>

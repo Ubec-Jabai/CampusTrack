@@ -41,6 +41,7 @@ import type { RoomResponseDto } from "@/types/room";
 
 interface StudentIncidentFilters {
   incidentNumber: string;
+  assetId: number | null;
   roomId: number | null;
   category: IncidentCategory | null;
   priority: IncidentPriority | null;
@@ -51,6 +52,7 @@ interface StudentIncidentFilters {
 
 const EMPTY_FILTERS: StudentIncidentFilters = {
   incidentNumber: "",
+  assetId: null,
   roomId: null,
   category: null,
   priority: null,
@@ -69,12 +71,23 @@ function parseIncidentId(value: string | null): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
+function parseAssetId(value: string | null): number | null {
+  if (value === null || value === "") {
+    return null;
+  }
+
+  const assetId = Number(value);
+
+  return Number.isInteger(assetId) && assetId > 0 ? assetId : null;
+}
+
 function fetchIncidents(
   targetPage: number,
   activeFilters: StudentIncidentFilters
 ) {
   return searchIncidents({
     incidentNumber: activeFilters.incidentNumber || undefined,
+    assetId: activeFilters.assetId ?? undefined,
     roomId: activeFilters.roomId ?? undefined,
     category: activeFilters.category ?? undefined,
     priority: activeFilters.priority ?? undefined,
@@ -102,9 +115,9 @@ async function loadAllRooms(): Promise<RoomResponseDto[]> {
 
 export function StudentIncidentsPageClient() {
   const { user, isLoading: isAuthLoading } = useAuth();
-  const initialIncidentId = parseIncidentId(
-    useSearchParams().get("incidentId")
-  );
+  const searchParams = useSearchParams();
+  const initialIncidentId = parseIncidentId(searchParams.get("incidentId"));
+  const initialAssetId = parseAssetId(searchParams.get("assetId"));
   const [incidents, setIncidents] = useState<IncidentResponseDto[]>([]);
   const [detailIncident, setDetailIncident] =
     useState<IncidentResponseDto | null>(null);
@@ -113,10 +126,15 @@ export function StudentIncidentsPageClient() {
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [pageMeta, setPageMeta] = useState<PageMeta | null>(null);
   const [page, setPage] = useState(1);
-  const [filters, setFilters] =
-    useState<StudentIncidentFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<StudentIncidentFilters>({
+    ...EMPTY_FILTERS,
+    assetId: initialAssetId,
+  });
   const [appliedFilters, setAppliedFilters] =
-    useState<StudentIncidentFilters>(EMPTY_FILTERS);
+    useState<StudentIncidentFilters>({
+      ...EMPTY_FILTERS,
+      assetId: initialAssetId,
+    });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -152,8 +170,12 @@ export function StudentIncidentsPageClient() {
     }
 
     let ignore = false;
+    const initialFilters = {
+      ...EMPTY_FILTERS,
+      assetId: initialAssetId,
+    };
 
-    fetchIncidents(1, EMPTY_FILTERS)
+    fetchIncidents(1, initialFilters)
       .then((result) => {
         if (ignore) {
           return;
@@ -179,7 +201,7 @@ export function StudentIncidentsPageClient() {
     return () => {
       ignore = true;
     };
-  }, [studentId]);
+  }, [studentId, initialAssetId]);
 
   useEffect(() => {
     let ignore = false;
@@ -330,6 +352,24 @@ export function StudentIncidentsPageClient() {
                 placeholder="Any room"
                 ariaLabel="Room"
                 allowClear
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="student-incident-filter-asset">
+                Asset ID
+              </FieldLabel>
+              <Input
+                id="student-incident-filter-asset"
+                name="assetId"
+                type="number"
+                min={1}
+                value={filters.assetId ?? ""}
+                onChange={(event) =>
+                  setFilters({
+                    ...filters,
+                    assetId: parseAssetId(event.target.value),
+                  })
+                }
               />
             </Field>
             <Field>
