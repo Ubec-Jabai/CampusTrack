@@ -2,6 +2,7 @@ package com.jabai.campustrack.Securities;
 
 import java.io.IOException;
 
+import com.jabai.campustrack.Repositories.UserRepository;
 import io.jsonwebtoken.Claims;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,9 +21,11 @@ import java.util.*;
 @Component 
 public class JwtFilter extends OncePerRequestFilter {
    private final JwtUtil jwtUtil; 
+   private final UserRepository userRepository;
 
-    public JwtFilter(JwtUtil jwtUtil) {
+    public JwtFilter(JwtUtil jwtUtil, UserRepository userRepository) {
       this.jwtUtil = jwtUtil;
+      this.userRepository = userRepository;
     }
 
     @Override
@@ -40,7 +43,7 @@ public class JwtFilter extends OncePerRequestFilter {
           String userId = claims.getSubject();
           String role = claims.get("role", String.class);
 
-          if (isNumber(userId) && role != null && !role.isBlank()) {
+          if (isNumber(userId) && role != null && !role.isBlank() && hasCurrentTokenVersion(userId, claims)) {
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                     userId,
                     null,
@@ -51,6 +54,15 @@ public class JwtFilter extends OncePerRequestFilter {
       }
 
       filterChain.doFilter(request, response);
+    }
+
+    private boolean hasCurrentTokenVersion(String userId, Claims claims) {
+      Integer tokenVersion = claims.get("tokenVersion", Integer.class);
+      int version = tokenVersion == null ? 0 : tokenVersion;
+
+      return userRepository.findTokenVersionById(Long.parseLong(userId))
+              .filter(currentVersion -> currentVersion == version)
+              .isPresent();
     }
 
     private boolean isNumber(String value) {

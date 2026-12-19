@@ -160,6 +160,7 @@ public class UserService {
             throw new InvalidCredentialsException("Your current password doesn't matched");
 
         foundUser.setHashedPassword(passwordEncoder.encode(updateUserPasswordRequestDto.getPassword()));
+        foundUser.setTokenVersion(foundUser.getTokenVersion() + 1);
 
         return UserProfileResponseDto.from(foundUser);
     }
@@ -240,7 +241,10 @@ public class UserService {
                 .orElseThrow(() -> new RowNotFoundException("Unable to find the user."));
 
         if (dto.getUserRole() != null) foundUser.setUserRole(dto.getUserRole());
-        if (dto.getPassword() != null) foundUser.setHashedPassword(passwordEncoder.encode(dto.getPassword()));
+        if (dto.getPassword() != null) {
+            foundUser.setHashedPassword(passwordEncoder.encode(dto.getPassword()));
+            foundUser.setTokenVersion(foundUser.getTokenVersion() + 1);
+        }
 
         UserProfile profile = foundUser.getProfile();
         if (dto.getAvailable() != null) profile.setAvailable(dto.getAvailable());

@@ -39,6 +39,7 @@ public class JwtUtil {
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("role", String.valueOf(user.getUserRole()))
+                .claim("tokenVersion", user.getTokenVersion())
                 .issuer(issuer)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs))

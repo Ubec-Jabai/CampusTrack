@@ -30,6 +30,9 @@ public class User {
   @Column(name = "user_role", nullable = false)
   private UserRole userRole;
 
+  @Column(name = "token_version", nullable = false)
+  private int tokenVersion = 0;
+
   // One-to-one profile
   @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
   private UserProfile profile;
@@ -49,11 +52,13 @@ public class User {
   public String getEmail() { return email; }
   public String getHashedPassword() { return password; }
   public UserRole getUserRole() { return userRole; }
+  public int getTokenVersion() { return tokenVersion; }
   public UserProfile getProfile() { return profile; }
 
   //Setters
   public void setEmail(String value) { email = value; }
   public void setHashedPassword(String value) { password = value; }
   public void setUserRole(UserRole value) { userRole = value; }
+  public void setTokenVersion(int value) { tokenVersion = value; }
   public void setProfile(UserProfile value) { this.profile = value; }
 }

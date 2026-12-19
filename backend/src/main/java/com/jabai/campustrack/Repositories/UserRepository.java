@@ -27,6 +27,9 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     @EntityGraph(attributePaths = "profile")
     Optional<User> findById(Long id);
 
+    @Query("select u.tokenVersion from User u where u.id = :id")
+    Optional<Integer> findTokenVersionById(@Param("id") Long id);
+
     // Connector/J reports this MariaDB server as MySQL 5.5, so Hibernate emits
     // "FOR UPDATE OF", which MariaDB rejects.
     @Query(value = "select * from users where id = :id for update", nativeQuery = true)
