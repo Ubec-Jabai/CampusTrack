@@ -3,6 +3,7 @@ package com.jabai.campustrack.Controllers;
 
 import com.jabai.campustrack.DTOs.Requests.UpdateUserPasswordRequestDto;
 import com.jabai.campustrack.DTOs.Requests.UpdateUserProfileRequestDto;
+import com.jabai.campustrack.DTOs.Requests.UpdateWorkerAvailabilityRequestDto;
 import com.jabai.campustrack.DTOs.Responses.UserProfileResponseDto;
 import com.jabai.campustrack.Services.UserService;
 
@@ -42,6 +43,14 @@ public class ProfileController {
   public ResponseEntity<UserProfileResponseDto> updateMe(Authentication authentication, @Valid @RequestBody UpdateUserProfileRequestDto request) {
     Long id = Long.parseLong(authentication.getName());
     UserProfileResponseDto updatedUserProfile = userService.updateUserProfile(id, request);
+    return ResponseEntity.ok(updatedUserProfile);
+  }
+
+  // Update availability
+  @PatchMapping("/me/availability")
+  public ResponseEntity<UserProfileResponseDto> updateAvailability(Authentication authentication, @Valid @RequestBody UpdateWorkerAvailabilityRequestDto request) {
+    Long id = Long.parseLong(authentication.getName());
+    UserProfileResponseDto updatedUserProfile = userService.updateWorkerAvailability(id, request);
     return ResponseEntity.ok(updatedUserProfile);
   }
 

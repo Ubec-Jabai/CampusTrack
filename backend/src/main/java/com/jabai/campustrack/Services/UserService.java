@@ -7,6 +7,7 @@ import com.jabai.campustrack.DTOs.Requests.SearchUserRequestDto;
 import com.jabai.campustrack.DTOs.Requests.UpdateUserPasswordRequestDto;
 import com.jabai.campustrack.DTOs.Requests.UpdateUserProfileRequestDto;
 import com.jabai.campustrack.DTOs.Requests.UpdateUserRequestDto;
+import com.jabai.campustrack.DTOs.Requests.UpdateWorkerAvailabilityRequestDto;
 import com.jabai.campustrack.DTOs.Responses.LoginUserResponseDto;
 import com.jabai.campustrack.DTOs.Responses.RegisterUserResponseDto;
 import com.jabai.campustrack.DTOs.Responses.UserProfileResponseDto;
@@ -166,6 +167,17 @@ public class UserService {
         if (dto.getPhone() != null) profile.setPhone(dto.getPhone());
         if (dto.hasDepartmentSpecified()) profile.setDepartment(dto.getDepartment());
         if (dto.getAvatarPath() != null) profile.setAvatarPath(dto.getAvatarPath());
+
+        return UserProfileResponseDto.from(foundUser);
+    }
+
+    @Transactional
+    public UserProfileResponseDto updateWorkerAvailability(Long id, UpdateWorkerAvailabilityRequestDto dto) {
+        User foundUser = userRepository
+                .findById(id)
+                .orElseThrow(() -> new RowNotFoundException("Unable to find the user."));
+
+        foundUser.getProfile().setAvailable(dto.getAvailable());
 
         return UserProfileResponseDto.from(foundUser);
     }
