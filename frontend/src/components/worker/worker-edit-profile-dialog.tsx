@@ -208,7 +208,7 @@ export function WorkerEditProfileDialog({
                   onChange={(event) => setEmail(event.target.value)}
                 />
               </Field>
-              <Field>
+              <Field className="sm:col-span-2">
                 <FieldLabel htmlFor={phoneId}>Phone</FieldLabel>
                 <Input
                   id={phoneId}
