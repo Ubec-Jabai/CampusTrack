@@ -9,46 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { ProfileDto } from "@/types/profile";
-
-function formatName(profile: ProfileDto | null): string {
-  if (!profile) {
-    return "—";
-  }
-
-  const name = [
-    profile.firstName,
-    profile.middleName,
-    profile.lastName,
-    profile.suffix,
-  ]
-    .filter((part) => part !== null && part !== "")
-    .join(" ");
-
-  return name || "—";
-}
-
-function formatEnum(value: string): string {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatDate(value: string | null): string {
-  if (value === null) {
-    return "—";
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleDateString(undefined, { dateStyle: "medium" });
-}
+import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 
 export function StudentDashboardPageClient() {
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -89,7 +50,7 @@ export function StudentDashboardPageClient() {
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Name</dt>
-              <dd>{formatName(profile)}</dd>
+              <dd>{formatProfileName(profile)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground">Email</dt>

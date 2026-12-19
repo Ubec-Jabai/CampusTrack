@@ -10,32 +10,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { formatDateTime, formatEnum } from "@/lib/format";
 import type { AssetResponseDto } from "@/types/asset";
 
 interface WorkerAssetDetailsDialogProps {
   trigger: ReactNode;
   asset: AssetResponseDto;
-}
-
-function formatEnum(value: string): string {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }
 
 export function WorkerAssetDetailsDialog({
@@ -89,7 +69,7 @@ export function WorkerAssetDetailsDialog({
           </div>
           <div className="flex flex-col gap-1">
             <dt className="text-muted-foreground">Created</dt>
-            <dd>{formatCreatedAt(asset.createdAt)}</dd>
+            <dd>{formatDateTime(asset.createdAt)}</dd>
           </div>
         </dl>
         <DialogFooter>

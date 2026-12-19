@@ -10,25 +10,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDateTime } from "@/lib/format";
 import type { NotificationResponseDto } from "@/types/notification";
 
 interface StudentNotificationsTableProps {
   notifications: NotificationResponseDto[];
   updatingId: number | null;
   onMarkRead: (id: number) => void;
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }
 
 export function StudentNotificationsTable({
@@ -85,7 +73,7 @@ export function StudentNotificationsTable({
             <TableCell>
               {notification.readAt === null ? "Unread" : "Read"}
             </TableCell>
-            <TableCell>{formatCreatedAt(notification.createdAt)}</TableCell>
+            <TableCell>{formatDateTime(notification.createdAt)}</TableCell>
             <TableCell>
               <div className="flex justify-end">
                 {notification.readAt === null && (

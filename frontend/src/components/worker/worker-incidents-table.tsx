@@ -17,6 +17,7 @@ import { WorkerIncidentDetailsDialog } from "@/components/worker/worker-incident
 import { WorkerIncidentRejectDialog } from "@/components/worker/worker-incident-reject-dialog";
 import { WorkerIncidentUnresolveDialog } from "@/components/worker/worker-incident-unresolve-dialog";
 import { WorkerRoomDetailsDialog } from "@/components/worker/worker-room-details-dialog";
+import { formatDateTime, formatEnum } from "@/lib/format";
 import {
   IncidentPriority,
   IncidentStatus,
@@ -26,31 +27,6 @@ import {
 interface WorkerIncidentsTableProps {
   incidents: IncidentResponseDto[];
   onUpdated: () => void;
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function formatEnum(value: string | null): string {
-  if (value === null) {
-    return "—";
-  }
-
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 function canInspect(status: IncidentStatus): boolean {
@@ -183,7 +159,7 @@ export function WorkerIncidentsTable({
                 incident.unresolvedReason === null &&
                 "—"}
             </TableCell>
-            <TableCell>{formatCreatedAt(incident.createdAt)}</TableCell>
+            <TableCell>{formatDateTime(incident.createdAt)}</TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
                 {incident.photoPath !== null && (

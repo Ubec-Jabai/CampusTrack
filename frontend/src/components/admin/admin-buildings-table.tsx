@@ -13,25 +13,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDateTime } from "@/lib/format";
 import type { BuildingResponseDto } from "@/types/building";
 
 interface BuildingsTableProps {
   buildings: BuildingResponseDto[];
   onReload: () => void;
   onDeleted: () => void;
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }
 
 export function BuildingsTable({
@@ -78,7 +66,7 @@ export function BuildingsTable({
               />
             </TableCell>
             <TableCell>{building.id}</TableCell>
-            <TableCell>{formatCreatedAt(building.createdAt)}</TableCell>
+            <TableCell>{formatDateTime(building.createdAt)}</TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
                 <BuildingFormDialog

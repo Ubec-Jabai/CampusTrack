@@ -148,7 +148,11 @@ export function WorkerIncidentsPageClient() {
       return;
     }
 
-    void loadIncidents(1, EMPTY_FILTERS);
+    function main() {
+      void loadIncidents(1, EMPTY_FILTERS);
+    }
+
+    main();
   }, [workerId, loadIncidents]);
 
   useEffect(() => {

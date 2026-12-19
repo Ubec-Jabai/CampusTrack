@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { formatEnum } from "@/lib/format";
 import type { AssetResponseDto } from "@/types/asset";
 import type { RoomResponseDto } from "@/types/room";
 
@@ -17,14 +18,6 @@ interface AssetViewDialogProps {
   trigger: ReactNode;
   asset: AssetResponseDto;
   rooms: RoomResponseDto[];
-}
-
-function formatEnum(value: string): string {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 export function AssetViewDialog({

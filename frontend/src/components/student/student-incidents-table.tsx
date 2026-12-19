@@ -13,36 +13,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { WorkerIncidentDetailsDialog } from "@/components/worker/worker-incident-details-dialog";
+import { formatDateTime, formatEnum } from "@/lib/format";
 import { IncidentStatus } from "@/types/incident";
 import type { IncidentResponseDto } from "@/types/incident";
 
 interface StudentIncidentsTableProps {
   incidents: IncidentResponseDto[];
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function formatEnum(value: string | null): string {
-  if (value === null) {
-    return "—";
-  }
-
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 export const statusRowClassName: Record<IncidentStatus, string> = {
@@ -117,7 +93,7 @@ export function StudentIncidentsTable({
             <TableCell>{formatEnum(incident.category)}</TableCell>
             <TableCell>{formatEnum(incident.priority)}</TableCell>
             <TableCell>{formatEnum(incident.status)}</TableCell>
-            <TableCell>{formatCreatedAt(incident.createdAt)}</TableCell>
+            <TableCell>{formatDateTime(incident.createdAt)}</TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
                 {incident.photoPath !== null && (

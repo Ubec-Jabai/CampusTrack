@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { getIncidentPhoto } from "@/lib/api/api-incidents";
+import { formatDateTime, formatEnum } from "@/lib/format";
 import type { AssetResponseDto } from "@/types/asset";
 import type { IncidentResponseDto } from "@/types/incident";
 import type { RoomResponseDto } from "@/types/room";
@@ -24,35 +25,6 @@ interface WorkerIncidentDetailsDialogProps {
   trigger?: ReactNode;
   incident: IncidentResponseDto;
   defaultOpen?: boolean;
-}
-
-function formatEnum(value: string | null): string {
-  if (value === null) {
-    return "—";
-  }
-
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatDateTime(value: string | null): string {
-  if (value === null) {
-    return "—";
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 }
 
 function formatRoom(room: RoomResponseDto | null): string {

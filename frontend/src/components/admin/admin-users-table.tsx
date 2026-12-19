@@ -13,33 +13,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDateTime, formatEnum } from "@/lib/format";
 import type { UserProfileResponseDto } from "@/types/profile";
 
 interface UsersTableProps {
   users: UserProfileResponseDto[];
   onReload: () => void;
   onDeleted: () => void;
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function formatEnum(value: string): string {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 function getUserName(user: UserProfileResponseDto): string {
@@ -87,7 +67,7 @@ export function UsersTable({
             <TableCell>{user.email}</TableCell>
             <TableCell>{formatEnum(user.userRole)}</TableCell>
             <TableCell>{user.profile?.department || "—"}</TableCell>
-            <TableCell>{formatCreatedAt(user.createdAt)}</TableCell>
+            <TableCell>{formatDateTime(user.createdAt)}</TableCell>
             <TableCell>
               <div className="flex justify-end gap-1">
                 <UserViewDialog

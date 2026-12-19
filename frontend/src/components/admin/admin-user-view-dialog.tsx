@@ -10,49 +10,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import type { ProfileDto, UserProfileResponseDto } from "@/types/profile";
+import {
+  formatDateTime,
+  formatEnum,
+  formatProfileName,
+} from "@/lib/format";
+import type { UserProfileResponseDto } from "@/types/profile";
 
 interface UserViewDialogProps {
   trigger: ReactNode;
   user: UserProfileResponseDto;
-}
-
-function formatEnum(value: string): string {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function formatName(profile: ProfileDto | null): string {
-  if (!profile) {
-    return "—";
-  }
-
-  const name = [
-    profile.firstName,
-    profile.middleName,
-    profile.lastName,
-    profile.suffix,
-  ]
-    .filter((part) => part !== null && part !== "")
-    .join(" ");
-
-  return name || "—";
 }
 
 export function UserViewDialog({ trigger, user }: UserViewDialogProps) {
@@ -63,7 +30,7 @@ export function UserViewDialog({ trigger, user }: UserViewDialogProps) {
       {trigger}
       <Dialog className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{formatName(profile)}</DialogTitle>
+          <DialogTitle>{formatProfileName(profile)}</DialogTitle>
           <DialogDescription>User account and profile details.</DialogDescription>
         </DialogHeader>
         <dl className="grid gap-4 sm:grid-cols-2">

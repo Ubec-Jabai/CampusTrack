@@ -9,31 +9,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDateTime, formatEnum } from "@/lib/format";
 import { RoomCriticality, type RoomResponseDto } from "@/types/room";
 
 interface StudentRoomsTableProps {
   rooms: RoomResponseDto[];
-}
-
-function formatCreatedAt(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return date.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-function formatEnum(value: string): string {
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
 }
 
 export const criticalityRowClassName: Record<RoomCriticality, string> = {
@@ -82,7 +62,7 @@ export function StudentRoomsTable({ rooms }: StudentRoomsTableProps) {
             <TableCell>{formatEnum(room.roomType)}</TableCell>
             <TableCell>{room.capacity}</TableCell>
             <TableCell>{formatEnum(room.criticality)}</TableCell>
-            <TableCell>{formatCreatedAt(room.createdAt)}</TableCell>
+            <TableCell>{formatDateTime(room.createdAt)}</TableCell>
           </TableRow>
         )}
       </TableBody>
