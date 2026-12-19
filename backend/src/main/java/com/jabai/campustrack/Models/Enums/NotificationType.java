@@ -2,6 +2,9 @@ package com.jabai.campustrack.Models.Enums;
 
 public enum NotificationType {
   INCIDENT_ASSIGNED,
+  INCIDENT_PENDING_REVIEW,
   INCIDENT_APPROVED,
-  INCIDENT_REJECTED
+  INCIDENT_REJECTED,
+  INCIDENT_RESOLVED,
+  INCIDENT_UNRESOLVED
 }

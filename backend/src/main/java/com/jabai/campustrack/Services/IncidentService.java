@@ -354,12 +354,21 @@ public class IncidentService {
         if (previousStatus == status) return;
 
         switch (status) {
+            case PENDING_REVIEW -> notificationService.notifyUser(
+                    incident.getReportedBy(), incident, NotificationType.INCIDENT_PENDING_REVIEW,
+                    String.format("Incident %s is now pending review.", incident.getIncidentNumber()));
             case APPROVED -> notificationService.notifyUser(
                     incident.getReportedBy(), incident, NotificationType.INCIDENT_APPROVED,
                     String.format("Incident %s has been approved.", incident.getIncidentNumber()));
             case REJECTED -> notificationService.notifyUser(
                     incident.getReportedBy(), incident, NotificationType.INCIDENT_REJECTED,
                     String.format("Incident %s has been rejected. Reason: %s", incident.getIncidentNumber(), incident.getRejectionReason()));
+            case RESOLVED -> notificationService.notifyUser(
+                    incident.getReportedBy(), incident, NotificationType.INCIDENT_RESOLVED,
+                    String.format("Incident %s has been resolved.", incident.getIncidentNumber()));
+            case UNRESOLVED -> notificationService.notifyUser(
+                    incident.getReportedBy(), incident, NotificationType.INCIDENT_UNRESOLVED,
+                    String.format("Incident %s has been marked as unresolved. Reason: %s", incident.getIncidentNumber(), incident.getUnresolvedReason()));
             default -> { }
         }
     }
