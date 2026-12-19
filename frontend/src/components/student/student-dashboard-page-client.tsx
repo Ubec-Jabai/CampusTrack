@@ -4,15 +4,17 @@ import { useAuth } from "@/components/hooks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { StudentEditProfileDialog } from "@/components/student/student-edit-profile-dialog";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 
 export function StudentDashboardPageClient() {
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading, checkAuth } = useAuth();
   const profile = user?.profile ?? null;
 
   if (isAuthLoading) {
@@ -45,6 +47,14 @@ export function StudentDashboardPageClient() {
         <CardHeader>
           <CardTitle>Student profile</CardTitle>
           <CardDescription>Your account details.</CardDescription>
+          <CardAction>
+            <StudentEditProfileDialog
+              user={user}
+              onSaved={() => {
+                void checkAuth();
+              }}
+            />
+          </CardAction>
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
