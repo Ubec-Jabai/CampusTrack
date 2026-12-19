@@ -12,6 +12,7 @@ export interface CreateUserRequestDto {
   email: string;
   password: string;
   userRole: UserRole;
+  available?: boolean;
 }
 
 export interface UpdateUserRequestDto {

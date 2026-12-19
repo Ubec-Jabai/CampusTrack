@@ -147,7 +147,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       ? "Update this user's name, contact details, role, or password."
       : userRole === UserRole.WORKER
         ? "Update this user's name, contact details, role, availability, specialty, or password."
-        : "Update this user's name, contact details, role, availability, or password.";
+        : "Update this user's name, contact details, role, or password.";
   const submitLabel = isSubmitting
     ? "Saving..."
     : isEditing
@@ -168,7 +168,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
       setSpecialty(null);
       setWorkerSpecialties(null);
       setIsLoadingSpecialties(false);
-      setAvailable(profile?.available ?? null);
+      setAvailable(profile?.available ?? (isEditing ? null : true));
       setPhone(profile?.phone ?? "");
       setStudentNumber(profile?.studentNumber ?? "");
       setDepartment(profile?.department ?? null);
@@ -278,6 +278,10 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
           email: trimmedEmail,
           password,
           userRole,
+          available:
+            userRole === UserRole.WORKER && available !== null
+              ? available
+              : undefined,
         });
 
         if (userRole === UserRole.WORKER && specialty) {
@@ -353,7 +357,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
     if (password !== "") {
       payload.password = password;
     }
-    if (userRole !== UserRole.ADMIN && available !== null) {
+    if (userRole === UserRole.WORKER && available !== null) {
       payload.available = available;
     }
 
@@ -601,7 +605,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                 </Select>
               </Field>
             )}
-            {isEditing && userRole !== UserRole.ADMIN && (
+            {userRole === UserRole.WORKER && (
               <Field>
                 <FieldLabel>Availability</FieldLabel>
                 <Select
@@ -627,7 +631,7 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem id={0}>Not set</SelectItem>
+                    {isEditing && <SelectItem id={0}>Not set</SelectItem>}
                     {AVAILABILITY_OPTIONS.map((option) => (
                       <SelectItem key={option.id} id={option.id}>
                         {option.label}
@@ -635,11 +639,13 @@ export function UserFormDialog({ trigger, user, onSaved }: UserFormDialogProps) 
                     ))}
                   </SelectContent>
                 </Select>
-                <FieldDescription>
-                  {`Current availability: ${getAvailabilityLabel(
-                    profile?.available ?? null
-                  )}.`}
-                </FieldDescription>
+                {isEditing && (
+                  <FieldDescription>
+                    {`Current availability: ${getAvailabilityLabel(
+                      profile?.available ?? null
+                    )}.`}
+                  </FieldDescription>
+                )}
               </Field>
             )}
             <Field>
