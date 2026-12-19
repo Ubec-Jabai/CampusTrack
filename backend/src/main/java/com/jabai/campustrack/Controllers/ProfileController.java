@@ -10,6 +10,7 @@ import com.jabai.campustrack.Services.UserService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,6 +48,7 @@ public class ProfileController {
   }
 
   // Update availability
+  @PreAuthorize("hasAnyRole('ADMIN', 'WORKER')")
   @PatchMapping("/me/availability")
   public ResponseEntity<UserProfileResponseDto> updateAvailability(Authentication authentication, @Valid @RequestBody UpdateWorkerAvailabilityRequestDto request) {
     Long id = Long.parseLong(authentication.getName());
