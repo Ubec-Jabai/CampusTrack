@@ -45,26 +45,26 @@ public class IncidentController {
   // Read all
   @PreAuthorize("hasAnyRole('ADMIN', 'WORKER', 'STUDENT')")
   @GetMapping
-  public ResponseEntity<Page<IncidentResponseDto>> getIncidents(@PageableDefault(size = 20) Pageable pageable) {
-    return ResponseEntity.ok(incidentService.getIncidents(pageable));
+  public ResponseEntity<Page<IncidentResponseDto>> getIncidents(Authentication authentication, @PageableDefault(size = 20) Pageable pageable) {
+    return ResponseEntity.ok(incidentService.getIncidents(pageable, Long.parseLong(authentication.getName())));
   }
 
   // Search
   @PreAuthorize("hasAnyRole('ADMIN', 'WORKER', 'STUDENT')")
   @GetMapping("/search")
-  public ResponseEntity<Page<IncidentResponseDto>> searchIncidents(@Valid SearchIncidentRequestDto request, @PageableDefault(size = 20) Pageable pageable) {
-    return ResponseEntity.ok(incidentService.searchIncidents(request, pageable));
+  public ResponseEntity<Page<IncidentResponseDto>> searchIncidents(Authentication authentication, @Valid SearchIncidentRequestDto request, @PageableDefault(size = 20) Pageable pageable) {
+    return ResponseEntity.ok(incidentService.searchIncidents(request, pageable, Long.parseLong(authentication.getName())));
   }
 
   // Read
-  @PreAuthorize("hasAnyRole('ADMIN', 'WORKER', 'STUDENT')")
+  @PreAuthorize("hasAnyRole('ADMIN', 'WORKER') or (hasRole('STUDENT') and @incidentService.isOwner(#id, authentication.name))")
   @GetMapping("/{id}")
   public ResponseEntity<IncidentResponseDto> getIncident(@PathVariable Long id) {
     return ResponseEntity.ok(incidentService.getIncident(id));
   }
 
   // Read photo link
-  @PreAuthorize("hasAnyRole('ADMIN', 'WORKER', 'STUDENT')")
+  @PreAuthorize("hasAnyRole('ADMIN', 'WORKER') or (hasRole('STUDENT') and @incidentService.isOwner(#id, authentication.name))")
   @GetMapping("/{id}/photo")
   public ResponseEntity<IncidentPhotoResponseDto> getIncidentPhoto(Authentication authentication, @PathVariable Long id) {
     return ResponseEntity.ok(incidentService.getIncidentPhoto(id, Long.parseLong(authentication.getName())));

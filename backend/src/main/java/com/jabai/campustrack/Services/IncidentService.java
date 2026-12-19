@@ -180,15 +180,15 @@ public class IncidentService {
     }
 
     // Read all
-    public Page<IncidentResponseDto> getIncidents(Pageable pageable) {
+    public Page<IncidentResponseDto> getIncidents(Pageable pageable, Long requesterId) {
         return incidentRepository
-                .findAll(pageable)
+                .findAll(requesterScope(requesterId), pageable)
                 .map(this::buildIncidentResponseDto);
     }
 
     // Search
     @Transactional(readOnly = true)
-    public Page<IncidentResponseDto> searchIncidents(SearchIncidentRequestDto request, Pageable pageable) {
+    public Page<IncidentResponseDto> searchIncidents(SearchIncidentRequestDto request, Pageable pageable, Long requesterId) {
         LocalDate fromDate = request.getFrom();
         LocalDate toDate = request.getTo();
 
@@ -208,7 +208,8 @@ public class IncidentService {
                 .and(IncidentSpecifications.hasCategory(request.getCategory()))
                 .and(IncidentSpecifications.hasPriority(request.getPriority()))
                 .and(IncidentSpecifications.hasStatus(request.getStatus()))
-                .and(IncidentSpecifications.createdBetween(from, to));
+                .and(IncidentSpecifications.createdBetween(from, to))
+                .and(requesterScope(requesterId));
 
         return incidentRepository.findAll(spec, pageable).map(this::buildIncidentResponseDto);
     }
@@ -604,6 +605,18 @@ public class IncidentService {
         }
 
         return worker;
+    }
+
+    // Students may only access incidents they reported; admins and workers see all.
+    private Specification<Incident> requesterScope(Long requesterId) {
+        User requester = userRepository
+                .findById(requesterId)
+                .orElseThrow(() -> new RowNotFoundException(String.format("Unable to find the user with an ID of %d.", requesterId)));
+
+        if (requester.getUserRole() != UserRole.STUDENT)
+            return (root, query, cb) -> null;
+
+        return IncidentSpecifications.hasReportedById(requesterId);
     }
 
     // used by @PreAuthorize in the controller - CHRIS CHAN
