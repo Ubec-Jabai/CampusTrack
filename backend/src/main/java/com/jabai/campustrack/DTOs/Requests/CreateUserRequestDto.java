@@ -42,6 +42,8 @@ public class CreateUserRequestDto {
   @NotNull(message = "User role is required.")
   private UserRole userRole;
 
+  private Boolean available;
+
   public CreateUserRequestDto() {}
 
   public String getFirstName() { return firstName; }
@@ -73,4 +75,7 @@ public class CreateUserRequestDto {
 
   public UserRole getUserRole() { return userRole; }
   public void setUserRole(UserRole userRole) { this.userRole = userRole; }
+
+  public Boolean getAvailable() { return available; }
+  public void setAvailable(Boolean available) { this.available = available; }
 }
