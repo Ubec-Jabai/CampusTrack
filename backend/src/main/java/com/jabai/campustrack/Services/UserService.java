@@ -269,6 +269,11 @@ public class UserService {
         UserProfile profile = foundUser.getProfile();
         if (dto.getAvailable() != null) profile.setAvailable(dto.getAvailable());
         if (dto.getLastAssignedAt() != null) profile.setLastAssignedAt(dto.getLastAssignedAt());
+        if (dto.getFirstName() != null) profile.setFirstName(dto.getFirstName());
+        if (dto.getMiddleName() != null) profile.setMiddleName(dto.getMiddleName());
+        if (dto.getLastName() != null) profile.setLastName(dto.getLastName());
+        if (dto.getSuffix() != null) profile.setSuffix(dto.getSuffix());
+        if (dto.getPhone() != null) profile.setPhone(dto.getPhone());
 
         return UserProfileResponseDto.from(foundUser);
     }
