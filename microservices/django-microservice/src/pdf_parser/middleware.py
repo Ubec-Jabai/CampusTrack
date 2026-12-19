@@ -15,7 +15,7 @@ _RATE_LIMIT_LOCK: Lock = Lock()
 
 
 def is_public(path: str) -> bool:
-  return path in PUBLIC_PATHS
+  return any(path.rstrip("/") == public_path.rstrip("/") for public_path in PUBLIC_PATHS)
 
 
 class PdfParserMiddleware:
