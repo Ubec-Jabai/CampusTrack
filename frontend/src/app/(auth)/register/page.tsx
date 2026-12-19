@@ -13,15 +13,29 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { register } from "@/lib/api/api-auth";
 import { roleHome } from "@/lib/auth/role-home";
 import { useAuth } from "@/components/hooks/use-auth";
+
+const SUFFIX_OPTIONS = ["Jr.", "Sr.", "II", "III", "IV", "V"];
 
 export default function RegisterPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
   const [firstName, setFirstName] = useState("");
+  const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [suffix, setSuffix] = useState("");
+  const [phone, setPhone] = useState("");
+  const [studentNumber, setStudentNumber] = useState("");
+  const [department, setDepartment] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -49,7 +63,12 @@ export default function RegisterPage() {
     try {
       const response = await register({
         firstName,
+        middleName: middleName.trim() || undefined,
         lastName,
+        suffix: suffix || undefined,
+        phone: phone.trim() || undefined,
+        studentNumber: studentNumber.trim() || undefined,
+        department: department.trim() || undefined,
         email,
         password,
         passwordConfirmation,
@@ -64,7 +83,7 @@ export default function RegisterPage() {
 
   return (
     <main className="flex min-h-full flex-1 items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-lg">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
           <CardDescription>Enter your details to get started.</CardDescription>
@@ -78,66 +97,157 @@ export default function RegisterPage() {
           ) : (
             <form onSubmit={handleSubmit}>
               <FieldGroup className="gap-5">
-                <Field>
-                  <FieldLabel htmlFor="firstName">First name</FieldLabel>
-                  <Input
-                    id="firstName"
-                    name="firstName"
-                    type="text"
-                    autoComplete="given-name"
-                    value={firstName}
-                    onChange={(event) => setFirstName(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="lastName">Last name</FieldLabel>
-                  <Input
-                    id="lastName"
-                    name="lastName"
-                    type="text"
-                    autoComplete="family-name"
-                    value={lastName}
-                    onChange={(event) => setLastName(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="passwordConfirmation">Confirm password</FieldLabel>
-                  <Input
-                    id="passwordConfirmation"
-                    name="passwordConfirmation"
-                    type="password"
-                    autoComplete="new-password"
-                    value={passwordConfirmation}
-                    onChange={(event) => setPasswordConfirmation(event.target.value)}
-                    required
-                  />
-                </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="firstName">
+                      First name{" "}
+                      <span className="text-destructive" aria-hidden="true">*</span>
+                    </FieldLabel>
+                    <Input
+                      id="firstName"
+                      name="firstName"
+                      type="text"
+                      autoComplete="given-name"
+                      value={firstName}
+                      onChange={(event) => setFirstName(event.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="middleName">Middle name</FieldLabel>
+                    <Input
+                      id="middleName"
+                      name="middleName"
+                      type="text"
+                      autoComplete="additional-name"
+                      value={middleName}
+                      onChange={(event) => setMiddleName(event.target.value)}
+                      maxLength={100}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="lastName">
+                      Last name{" "}
+                      <span className="text-destructive" aria-hidden="true">*</span>
+                    </FieldLabel>
+                    <Input
+                      id="lastName"
+                      name="lastName"
+                      type="text"
+                      autoComplete="family-name"
+                      value={lastName}
+                      onChange={(event) => setLastName(event.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel>Suffix</FieldLabel>
+                    <Select
+                      className="w-full"
+                      selectedKey={suffix || null}
+                      onSelectionChange={(key) => {
+                        if (key === "none") {
+                          setSuffix("");
+                        } else if (typeof key === "string") {
+                          setSuffix(key);
+                        }
+                      }}
+                      placeholder="Select suffix"
+                      aria-label="Suffix"
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem id="none">None</SelectItem>
+                        {SUFFIX_OPTIONS.map((option) => (
+                          <SelectItem key={option} id={option}>
+                            {option}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="phone">Phone</FieldLabel>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={phone}
+                      onChange={(event) => setPhone(event.target.value)}
+                      maxLength={20}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="studentNumber">Student number</FieldLabel>
+                    <Input
+                      id="studentNumber"
+                      name="studentNumber"
+                      type="text"
+                      value={studentNumber}
+                      onChange={(event) => setStudentNumber(event.target.value)}
+                      maxLength={50}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="department">Department</FieldLabel>
+                    <Input
+                      id="department"
+                      name="department"
+                      type="text"
+                      value={department}
+                      onChange={(event) => setDepartment(event.target.value)}
+                      maxLength={100}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="email">
+                      Email{" "}
+                      <span className="text-destructive" aria-hidden="true">*</span>
+                    </FieldLabel>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="password">
+                      Password{" "}
+                      <span className="text-destructive" aria-hidden="true">*</span>
+                    </FieldLabel>
+                    <Input
+                      id="password"
+                      name="password"
+                      type="password"
+                      autoComplete="new-password"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      required
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="passwordConfirmation">
+                      Confirm password{" "}
+                      <span className="text-destructive" aria-hidden="true">*</span>
+                    </FieldLabel>
+                    <Input
+                      id="passwordConfirmation"
+                      name="passwordConfirmation"
+                      type="password"
+                      autoComplete="new-password"
+                      value={passwordConfirmation}
+                      onChange={(event) => setPasswordConfirmation(event.target.value)}
+                      required
+                    />
+                  </Field>
+                </div>
                 {error && <FieldError>{error}</FieldError>}
                 <p className="text-center text-muted-foreground">
                   Already have an account?{" "}
