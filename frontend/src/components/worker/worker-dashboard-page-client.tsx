@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { UserGuideCard } from "@/components/user-guide-card";
 import { WorkerAvailabilityButton } from "@/components/worker/worker-availability-button";
 import { WorkerChangePasswordDialog } from "@/components/worker/worker-change-password-dialog";
 import { WorkerEditProfileDialog } from "@/components/worker/worker-edit-profile-dialog";
@@ -130,6 +131,8 @@ export function WorkerDashboardPageClient() {
           Worker account details and incident totals.
         </p>
       </div>
+
+      <UserGuideCard role="worker" />
 
       <Card>
         <CardHeader>

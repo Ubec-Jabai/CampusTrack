@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { StudentChangePasswordDialog } from "@/components/student/student-change-password-dialog";
 import { StudentEditProfileDialog } from "@/components/student/student-edit-profile-dialog";
+import { UserGuideCard } from "@/components/user-guide-card";
 import { formatDepartment } from "@/lib/department";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 
@@ -45,6 +46,8 @@ export function StudentDashboardPageClient() {
         <h1 className="text-4xl font-semibold">Dashboard</h1>
         <p className="text-muted-foreground">Student account details.</p>
       </div>
+
+      <UserGuideCard role="student" />
 
       <Card>
         <CardHeader>

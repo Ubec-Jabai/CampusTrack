@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { UserGuideCard } from "@/components/user-guide-card";
 import { getAdminStatistics } from "@/lib/api/api-statistics";
 import { formatDate, formatEnum, formatProfileName } from "@/lib/format";
 import type { StatisticsResponseDto } from "@/types/statistics";
@@ -92,6 +93,8 @@ export function AdminDashboardPageClient() {
           Admin account details and campus record totals.
         </p>
       </div>
+
+      <UserGuideCard role="admin" />
 
       <Card>
         <CardHeader>
