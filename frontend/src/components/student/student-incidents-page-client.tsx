@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   INCIDENT_CATEGORY_OPTIONS,
   INCIDENT_PRIORITY_OPTIONS,
@@ -14,6 +15,7 @@ import {
   StudentIncidentsTable,
   statusRowClassName,
 } from "@/components/student/student-incidents-table";
+import { WorkerIncidentDetailsDialog } from "@/components/worker/worker-incident-details-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -26,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { searchIncidents } from "@/lib/api/api-incidents";
+import { getIncident, searchIncidents } from "@/lib/api/api-incidents";
 import { getRooms } from "@/lib/api/api-rooms";
 import {
   IncidentCategory,
@@ -56,6 +58,16 @@ const EMPTY_FILTERS: StudentIncidentFilters = {
   from: "",
   to: "",
 };
+
+function parseIncidentId(value: string | null): number | null {
+  if (value === null) {
+    return null;
+  }
+
+  const id = Number(value);
+
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
 
 function fetchIncidents(
   targetPage: number,
@@ -90,7 +102,13 @@ async function loadAllRooms(): Promise<RoomResponseDto[]> {
 
 export function StudentIncidentsPageClient() {
   const { user, isLoading: isAuthLoading } = useAuth();
+  const initialIncidentId = parseIncidentId(
+    useSearchParams().get("incidentId")
+  );
   const [incidents, setIncidents] = useState<IncidentResponseDto[]>([]);
+  const [detailIncident, setDetailIncident] =
+    useState<IncidentResponseDto | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
   const [rooms, setRooms] = useState<RoomResponseDto[]>([]);
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [pageMeta, setPageMeta] = useState<PageMeta | null>(null);
@@ -189,6 +207,32 @@ export function StudentIncidentsPageClient() {
       ignore = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (initialIncidentId === null) {
+      return;
+    }
+
+    let ignore = false;
+
+    getIncident(initialIncidentId)
+      .then((incident) => {
+        if (!ignore) {
+          setDetailIncident(incident);
+        }
+      })
+      .catch((cause: unknown) => {
+        if (!ignore) {
+          setDetailError(
+            cause instanceof Error ? cause.message : "Failed to load incident."
+          );
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [initialIncidentId]);
 
   function refresh(targetPage: number, activeFilters: StudentIncidentFilters) {
     setIsLoading(true);
@@ -432,6 +476,13 @@ export function StudentIncidentsPageClient() {
         />
       </div>
 
+      {detailError && (
+        <Alert variant="destructive">
+          <AlertTitle>Unable to open incident</AlertTitle>
+          <AlertDescription>{detailError}</AlertDescription>
+        </Alert>
+      )}
+
       <Card>
         <CardContent>
           {!isLoading && !error && (
@@ -506,6 +557,10 @@ export function StudentIncidentsPageClient() {
           </CardFooter>
         )}
       </Card>
+
+      {detailIncident && (
+        <WorkerIncidentDetailsDialog incident={detailIncident} defaultOpen />
+      )}
     </div>
   );
 }

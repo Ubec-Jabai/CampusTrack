@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { LogOutIcon } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { logout } from "@/lib/api/api-auth";
+import { getUnreadCount } from "@/lib/api/api-notification";
 import {
   Sidebar,
   SidebarContent,
@@ -12,6 +14,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
@@ -23,12 +26,30 @@ const navItems = [
   { href: "/student/rooms", label: "Rooms" },
   { href: "/student/assets", label: "Assets" },
   { href: "/student/incidents", label: "Incidents" },
+  { href: "/student/notifications", label: "Notifications" },
 ];
 
 export function StudentSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebar();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    getUnreadCount()
+      .then((result) => {
+        if (!ignore) {
+          setUnreadCount(result.unreadCount);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      ignore = true;
+    };
+  }, [pathname]);
 
   async function handleLogout() {
     await logout();
@@ -62,6 +83,9 @@ export function StudentSidebar() {
                   >
                     <span>{item.label}</span>
                   </SidebarMenuButton>
+                  {item.href === "/student/notifications" && unreadCount > 0 && (
+                    <SidebarMenuBadge>{unreadCount}</SidebarMenuBadge>
+                  )}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
