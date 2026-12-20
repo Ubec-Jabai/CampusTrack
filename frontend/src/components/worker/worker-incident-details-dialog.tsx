@@ -122,7 +122,7 @@ export function WorkerIncidentDetailsDialog({
     <DialogTrigger isOpen={isOpen} onOpenChange={handleOpenChange}>
       {trigger}
       <Dialog
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl"
+        className="sm:max-w-2xl"
         isDismissable={false}
         isKeyboardDismissDisabled={isPreviewOpen}
       >

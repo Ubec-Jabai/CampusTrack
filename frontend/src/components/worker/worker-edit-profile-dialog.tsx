@@ -129,7 +129,7 @@ export function WorkerEditProfileDialog({
     <DialogTrigger isOpen={isOpen} onOpenChange={handleOpenChange}>
       <Button variant="outline">Edit profile</Button>
       <Dialog
-        className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+        className="sm:max-w-lg"
         isDismissable={!isSubmitting}
       >
         <DialogHeader>
